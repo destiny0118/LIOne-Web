@@ -12,8 +12,10 @@
       <!-- 标题 -->
       <div class="title-container">
         <h2 class="title typing-title">
-          <span v-for="(char, index) in displayedChars" :key="index"
-            :class="{ fadeOut: fadingIndices.includes(index) }">
+          <span v-for="(char, index) in displayedChars" :key="index" :class="{
+            fadeOut: fadingIndices.includes(index),
+            floatOut: floatingIndices.includes(index)
+          }">
             {{ char }}
           </span>
         </h2>
@@ -79,6 +81,7 @@ export default {
       currentTitleIndex: 0,
       displayedChars: [],
       fadingIndices: [],
+      floatingIndices: [],
       typeTimer: null
     }
   },
@@ -94,21 +97,23 @@ export default {
       const current = this.titles[this.currentTitleIndex]
       const next = this.titles[nextIndex]
 
-      // 如果是 LIOne -> LOne，触发淡出中间字母
+      // LIOne -> LOne 特殊动画
       if (current === 'LIOne' && next === 'LOne') {
         this.displayedChars = current.split('')
-        this.fadingIndices = [1, 2] // I 和 O 淡出
+        this.fadingIndices = []
+        this.floatingIndices = [1, 2] // I 和 O 漂浮
         this.typeTimer = setTimeout(() => {
-          this.displayedChars = next.split('')
+          this.displayedChars = ['L', 'O', 'n', 'e']
           this.fadingIndices = []
+          this.floatingIndices = []
           this.currentTitleIndex = nextIndex
           this.typeTimer = setTimeout(this.startTyping, 1500)
-        }, 800)
+        }, 800) // 漂浮 + 缩小淡出时间
       } else {
-        // 普通打字机效果
+        // 普通打字机
         this.displayedChars = []
         let i = 0
-        const chars = next.split('').map(c => (c === ' ' ? '\u00A0' : c)) // 保留空格
+        const chars = next.split('').map(c => (c === ' ' ? '\u00A0' : c))
         const typeChar = () => {
           if (i < chars.length) {
             this.displayedChars.push(chars[i])
@@ -249,12 +254,33 @@ export default {
   margin: 0;
   padding: 0;
   letter-spacing: 0;
+  transition: all 0.8s ease;
 }
 
 .typing-title span.fadeOut {
   opacity: 0;
   transform: scale(0);
-  transition: all 0.8s ease;
+}
+
+.typing-title span.floatOut {
+  animation: floatFade 0.8s forwards;
+}
+
+@keyframes floatFade {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: translateY(-20px) rotate(90deg) scale(0.5);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(180deg) scale(0);
+  }
 }
 
 /* 输入框 */
