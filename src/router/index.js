@@ -83,6 +83,19 @@ export const constantRoutes = [
   },
 
   {
+    path: '/gitlab',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'Gitlab同步',
+        component: () => import('@/views/gitlab/index.vue'), // 你的 Jenkins 页面
+        meta: { title: '代码同步', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
     path: '/',
     component: Layout,
     redirect: '/dashboard',
