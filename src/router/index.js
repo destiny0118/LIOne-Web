@@ -44,6 +44,45 @@ export const constantRoutes = [
   },
 
   {
+    path: '/jenkins',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'Jenkins',
+        component: () => import('@/views/jenkins/index.vue'), // 你的 Jenkins 页面
+        meta: { title: 'Jenkins 构建', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
+    path: '/gantt',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'Gantt',
+        component: () => import('@/views/gantt/index.vue'), // 你的 Jenkins 页面
+        meta: { title: '甘特图', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
+    path: '/ioconfig',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'IOConfig',
+        component: () => import('@/views/IOConfig/index.vue'), // 你的 Jenkins 页面
+        meta: { title: 'IO点位配置', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
     path: '/',
     component: Layout,
     redirect: '/dashboard',

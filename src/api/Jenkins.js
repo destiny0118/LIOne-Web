@@ -1,0 +1,26 @@
+import request from '@/utils/request'
+
+export function queryIPConfig(params) {
+    return request({
+        url: '/jenkins/IPConfig/query',
+        method: 'get',
+        params: params
+    })
+}
+
+export function addOrUpdate(data) {
+    return request({
+        url: '/jenkins/IPConfig/addOrUpdate',
+        method: 'post',
+        data: data
+    })
+}
+
+
+export function requirementAddOrUpdate(data) {
+    return request({
+        url: '/requirement/addOrUpdate',
+        method: 'post',
+        data: data
+    })
+}
