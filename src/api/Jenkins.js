@@ -24,3 +24,9 @@ export function requirementAddOrUpdate(data) {
         data: data
     })
 }
+
+export function buildProject(data) {
+    return request({
+        url: 'jenkins/build'
+    })
+}

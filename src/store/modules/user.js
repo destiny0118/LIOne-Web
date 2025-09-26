@@ -37,8 +37,8 @@ const actions = {
         console.log("进入 then，后端返回：", response)
         const { code, message, success, data } = response
         console.log("data", data)
-        commit('SET_TOKEN', data)
-        setToken(data)
+        commit('SET_TOKEN', response)
+        setToken(response)
         resolve()
       }).catch(error => {
         reject(error)

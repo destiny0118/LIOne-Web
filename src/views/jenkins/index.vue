@@ -159,7 +159,7 @@
 </template>
 
 <script>
-import { queryIPConfig, addOrUpdate, requirementAddOrUpdate } from '@/api/Jenkins'
+import { queryIPConfig, addOrUpdate, requirementAddOrUpdate, buildProject } from '@/api/Jenkins'
 
 export default {
   data() {
@@ -286,6 +286,14 @@ export default {
       this.activeStep = 1
       this.$message.info('构建已触发')
       // TODO: 调用 Jenkins API
+
+      let jenkinsPipeline = {
+        'gitRepo': '',
+        'gitBranch': '',
+        'appVersion': '',
+        'stage': 'all'
+      }
+      buildProject(jenkinsPipeline)
     },
     getBuildStatus() {
       // TODO: 请求 Jenkins API，更新 activeStep 和 buildStatus
