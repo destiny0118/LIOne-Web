@@ -17,6 +17,8 @@
     "axios": "0.18.1",
     "core-js": "3.6.5",
     "dhtmlx-gantt": "^8.0.9",
+    "diff": "^8.0.2",
+    "diff2html": "^3.4.52",
     "element-ui": "2.13.2",
     "frappe-gantt": "^1.0.3",
     "js-cookie": "2.2.0",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-optional-chaining": "^7.21.0",
+    "@types/minimatch": "^6.0.0",
     "@vue/cli-plugin-babel": "4.4.4",
     "@vue/cli-plugin-eslint": "4.4.4",
     "@vue/cli-plugin-unit-jest": "4.4.4",

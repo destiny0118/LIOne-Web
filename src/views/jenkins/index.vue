@@ -1,5 +1,5 @@
 <template>
-  <el-container style="height: 100vh; padding: 20px">
+  <el-container>
     <el-header style="font-size: 20px; font-weight: bold">
       软件需求管理平台
     </el-header>
@@ -114,38 +114,74 @@
         </el-form>
       </el-card>
 
-
-
-      <!-- 中：构建控制区 -->
-      <el-card shadow="hover" class="mb-3">
+      <!-- 下：构建阶段 -->
+      <el-card shadow="hover">
         <div slot="header">
-          构建控制
-          <el-tag :type="buildStatusTag" style="margin-left: 10px">{{
-            buildStatusText
-          }}</el-tag>
+          构建进度
+          <el-tag :type="buildStatusTag" style="margin-left: 10px">{{ buildStatusText }}</el-tag>
         </div>
-
         <div style="margin-bottom: 15px">
           <el-button type="success" @click="triggerBuild">触发构建</el-button>
           <el-button @click="getBuildStatus">刷新状态</el-button>
-          <el-button type="info" @click="showLog = true">查看日志</el-button>
+          <el-button type="info" @click="queryLogs">查看日志</el-button>
         </div>
+        <!-- wait / process / finish / error / success -->
+        <el-steps :active="activeStep" finish-status="success" align-center :process-status="activeStepStatus">
+          <el-step title="软件开发" description="软件内部开发"></el-step>
+          <el-step title="代码合并" description="开发分支与主分支合并"></el-step>
+          <el-step title="软件测试" description="软件内部测试，验证功能"></el-step>
+          <el-step title="软件部署" description="软件打包到服务器"></el-step>
+          <el-step title="上机测试" description="软件安装包传送到测试机器"></el-step>
+          <el-step title="现场验证" description="客户现场功能验证"></el-step>
+        </el-steps>
+        <!-- 条件渲染按钮 -->
+        <div v-if="showActionButtons" style="margin-top: 20px; text-align: center;">
+          <el-button type="success" @click="handlePass">通过</el-button>
+          <el-button type="danger" @click="handleFail">不通过</el-button>
+        </div>
+
+        <!-- 不通过原因对话框 -->
+        <el-dialog title="输入不通过原因" :visible.sync="dialogVisible">
+          <el-input type="textarea" v-model="failReason" placeholder="请输入不通过原因" rows="4"></el-input>
+          <span slot="footer" class="dialog-footer">
+            <el-button @click="dialogVisible = false">取消</el-button>
+            <el-button type="primary" @click="submitFailReason">提交</el-button>
+          </span>
+        </el-dialog>
       </el-card>
 
-      <!-- 下：构建阶段 -->
-      <el-card shadow="hover">
-        <div slot="header">构建进度</div>
-        <el-steps :active="activeStep" finish-status="success" align-center>
-          <el-step title="开发"></el-step>
-          <el-step title="部署"></el-step>
-          <el-step title="测试"></el-step>
-          <el-step title="上机"></el-step>
-        </el-steps>
+      <!-- 在 el-main 最下方，构建区之后 -->
+      <el-card shadow="hover" class="mb-3">
+        <div slot="header">
+          软件需求列表
+          <el-button type="primary" @click="submitSelectedRequirements" style="margin-left: 30px">
+            提交选中需求构建
+          </el-button>
+        </div>
+
+        <el-table :data="requirementList" style="width: 100%" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" width="55"></el-table-column>
+
+          <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
+
+          <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
+
+          <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
+
+          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
+
+          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
+        </el-table>
+
+        <div style="margin-top: 10px; text-align: right;">
+
+        </div>
       </el-card>
     </el-main>
 
+
     <!-- 日志弹窗 -->
-    <el-dialog title="构建日志" :visible.sync="showLog" width="60%">
+    <el-dialog title="构建日志" :visible.sync="showLog" width="80%">
       <pre style="
           background: #f5f5f5;
           padding: 10px;
@@ -155,11 +191,15 @@
         {{ buildLog }}
       </pre>
     </el-dialog>
+
+
+
   </el-container>
 </template>
 
 <script>
-import { queryIPConfig, addOrUpdate, requirementAddOrUpdate, buildProject } from '@/api/Jenkins'
+import { queryIPConfig, addOrUpdate, buildProject, getLogs } from '@/api/Jenkins'
+import { requirementAddOrUpdate, requirementQuery, updateStep } from '@/api/requirement'
 
 export default {
   data() {
@@ -191,15 +231,32 @@ export default {
         { id: 1, name: 'project-A' },
         { id: 2, name: 'project-B' }
       ],
+      logParams: {
+        offset: 0,
+        full: true
+      },
       branchList: ['master', 'dev', 'feature-x'],
-      activeStep: 0,
+      activeStep: 0, //当前步骤
+      activeStepStatus: 'finish',
+      dialogVisible: false,
+      failReason: '',
       buildStatus: 'idle', // idle, running, success, failed
       buildLog: '暂无日志',
-      showLog: false
+      visibleLogs: [], // 分片展示
+      showLog: false,
+      requirementList: [], // 新增：软件需求列表
+      selectedRequirements: [] // 选中的需求
     }
   },
   created() {
     this.getIPConfig()
+    this.getRequirementList() // 获取列表
+  },
+  watch: {
+    buildLog(newVal) {
+      // 每次切割一部分出来显示
+      this.visibleLogs = newVal.split("\n").slice(-1000);
+    }
   },
   computed: {
     buildStatusText() {
@@ -217,9 +274,21 @@ export default {
         case 'failed': return 'danger'
         default: return 'info'
       }
+    },
+    // 需要显示按钮的阶段：软件测试(2)、上机测试(4)、现场验证(5)
+    showActionButtons() {
+      return [2, 4, 5].includes(this.activeStep)
     }
   },
   methods: {
+    //
+    async queryLogs() {
+      const res = await getLogs(this.logParams);
+      console.log("queryLogs")
+      this.buildLog = res.logs
+      this.showLog = true;
+    },
+
     // IP地址配置
     onIPChange(val) {
       const selected = this.IPConfigList.find(j => j.ip === val);
@@ -238,9 +307,8 @@ export default {
       queryIPConfig().then(res => {
         console.log("queryIPConfig:", res)
         this.IPConfigList = res
-        console.log("this.IPConfigList:", this.IPConfigList[0].ip)
       }).catch(err => {
-        this.$message.error('获取数据失败: ' + err.message)
+        this.$message.error('获取IPConfig数据失败: ' + err.message)
       })
     },
     //保存配置
@@ -254,10 +322,10 @@ export default {
       })
       this.$message.success('配置已保存')
     },
+
     //保存软件需求配置
     saveRequirement() {
       console.log("views=jenkins: saveRequirement ", this.Requirement)
-      this.Requirement.leesCode = "123"
       requirementAddOrUpdate(this.Requirement).then(res => {
         this.$message.success('软件需求配置保存成功')
       }).catch(err => {
@@ -282,23 +350,103 @@ export default {
       this.$message.success('连接成功')
     },
     triggerBuild() {
-      this.buildStatus = 'running'
-      this.activeStep = 1
-      this.$message.info('构建已触发')
-      // TODO: 调用 Jenkins API
+      let length = this.selectedRequirements.length
+
+      if (length == 0) {
+        this.$message.warning('请先选择至少一个需求')
+        return
+      }
+
+      if (length > 1) {
+        this.$message.warning('请选择一个需求，目前只支持一个需求构建')
+        return
+      }
+
+      let requirement = this.selectedRequirements[0]
+      let step = requirement.status
 
       let jenkinsPipeline = {
-        'gitRepo': '',
-        'gitBranch': '',
+        'gitRepo': requirement.gitRepo,
+        'gitBranch': requirement.gitBranch,
         'appVersion': '',
         'stage': 'all'
       }
-      buildProject(jenkinsPipeline)
+      if (step === 0) {
+        this.activeStep = 2
+        this.buildStatus = 'running'
+        const res = updateStep({ 'requirementId': requirement.id, 'step': this.activeStep })
+        console.log('triggerBuild', res)
+      } else if (step === 2) {
+        this.buildStatus = 'running'
+        buildProject(jenkinsPipeline)
+      }
+
+
+      // this.buildStatus = 'running'
+      // this.activeStep = 1
+      // this.$message.info('构建已触发')
+      // TODO: 调用 Jenkins API
+
+
+      // buildProject(jenkinsPipeline)
     },
     getBuildStatus() {
       // TODO: 请求 Jenkins API，更新 activeStep 和 buildStatus
       this.activeStep = Math.floor(Math.random() * 4) // demo
       this.buildStatus = ['running', 'success', 'failed'][Math.floor(Math.random() * 3)]
+    },
+
+
+    handlePass() {
+      // 点击通过，进入下一步
+      if (this.activeStep < 5) {
+        this.activeStep++
+      } else {
+        this.activeStepStatus = 'success'
+      }
+      // 更新需求步骤，记录需求操作日志
+    },
+    handleFail() {
+      // 点击不通过，弹出对话框
+      this.dialogVisible = true
+    },
+    submitFailReason() {
+      console.log('失败原因:', this.failReason)
+      this.dialogVisible = false
+      this.activeStepStatus = 'error' // 当前步骤标记为失败
+      //记录需求操作日志
+    },
+
+    getRequirementList() {
+      let params = {}
+      requirementQuery(params).then(res => {
+        console.log("requirementQuery:", res)
+        this.requirementList = res
+      }).catch(err => {
+        this.$message.error('获取IPConfig数据失败: ' + err.message)
+      })
+    },
+
+    handleSelectionChange(val) {
+      this.selectedRequirements = val
+      console.log('选中需求：', this.selectedRequirements)
+    },
+
+    submitSelectedRequirements() {
+      let length = this.selectedRequirements.length
+
+      if (length == 0) {
+        this.$message.warning('请先选择至少一个需求')
+        return
+      }
+
+      if (length > 1) {
+        this.$message.warning('请选择一个需求，目前只支持一个需求构建')
+        return
+      }
+      //更新当前需求状态
+      let requirement = this.selectedRequirements[0]
+      this.activeStep = requirement.status
     }
   }
 }

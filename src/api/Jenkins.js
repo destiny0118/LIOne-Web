@@ -17,16 +17,18 @@ export function addOrUpdate(data) {
 }
 
 
-export function requirementAddOrUpdate(data) {
+export function buildProject(data) {
     return request({
-        url: '/requirement/addOrUpdate',
+        url: 'jenkins/build',
         method: 'post',
         data: data
     })
 }
 
-export function buildProject(data) {
+export function getLogs(params) {
     return request({
-        url: 'jenkins/build'
+        url: 'jenkins/getLogs',
+        method: 'get',
+        params: params
     })
 }
