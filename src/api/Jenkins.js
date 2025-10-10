@@ -25,9 +25,34 @@ export function buildProject(data) {
     })
 }
 
+export function getBuildNumber(params) {
+    return request({
+        url: 'jenkins/getBuildNumber',
+        method: 'get',
+        params: params
+    })
+}
+
+export function getBuildStatus(params) {
+    return request({
+        url: 'jenkins/getBuildStatus',
+        method: "get",
+        params: params
+    })
+}
+
+
 export function getLogs(params) {
     return request({
         url: 'jenkins/getLogs',
+        method: 'get',
+        params: params
+    })
+}
+
+export function queryStatus(params) {
+    return request({
+        url: 'jenkins/queryStatus',
         method: 'get',
         params: params
     })

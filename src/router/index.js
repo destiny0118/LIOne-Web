@@ -83,6 +83,19 @@ export const constantRoutes = [
   },
 
   {
+    path: '/limitConfig',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'limitConfig',
+        component: () => import('@/views/limitConfig/index.vue'), // 你的 Jenkins 页面
+        meta: { title: '互锁点位配置', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
     path: '/gitlab',
     component: Layout,
     children: [
@@ -94,6 +107,32 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/requirements',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: '需求管理',
+        component: () => import('@/views/requirements/index.vue'), // 你的 Jenkins 页面
+        meta: { title: '需求管理', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
+  {
+    path: '/personal-workstation',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: '个人工作台',
+        component: () => import('@/views/PersonalWorkstation/index.vue'), // 你的 Jenkins 页面
+        meta: { title: '个人工作台', icon: 'el-icon-s-operation' }
+      }
+    ]
+  },
+
 
   {
     path: '/',

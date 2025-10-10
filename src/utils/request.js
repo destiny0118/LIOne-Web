@@ -45,10 +45,9 @@ service.interceptors.response.use(
    */
   response => {
     const res = response.data
-    console.log("src-utils-requests: response:", response)
     const { message, success, code, data } = response.data
+    console.log("request.js", res)
     if (success) {
-      // console.log('data', data)
       return data
     } else {
       if (code === 801) {
@@ -95,14 +94,29 @@ service.interceptors.response.use(
     // }
   },
   error => {
-    console.log('err' + error) // for debug
-    Message({
-      message: error.message,
-      type: 'error',
-      duration: 5 * 1000
-    })
+    const { response } = error
+    if (response && response.status === 401) {
+      MessageBox.confirm('登录已过期，请重新登录', '提示', {
+        confirmButtonText: '重新登录',
+        type: 'warning'
+      }).then(() => {
+        store.dispatch('user/resetToken').then(() => {
+          location.reload() // 刷新页面重新登录
+        })
+      })
+    } else {
+      Message.error(response?.data || '系统错误')
+    }
     return Promise.reject(error)
   }
+  // console.log('err' + error) // for debug
+  //   Message({
+  //   message: error.message,
+  //   type: 'error',
+  //   duration: 5 * 1000
+  // })
+  //   return Promise.reject(error)
+  // }
 )
 
 export default service

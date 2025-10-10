@@ -7,8 +7,12 @@
     <el-main>
       <!-- 上：配置区 -->
       <!-- 远程电脑 配置 -->
-      <el-card shadow="hover" class="mb-3">
-        <div slot="header">远程测试配置</div>
+      <el-card v-if="showRemoteConfig" shadow="hover" class="mb-3">
+        <div slot="header" class="card-header">
+          <i class="el-icon-s-platform"></i>
+          <span>远程测试配置</span>
+          <el-tag type="success" size="mini" class="ml-2">实验环境</el-tag>
+        </div>
         <el-form :model="config" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="5">
@@ -29,7 +33,7 @@
                 <el-input v-model="config.password" show-password></el-input>
               </el-form-item>
             </el-col>
-            <el-col :span="2" class="flex-center">
+            <el-col :span="2.5" class="flex-center">
               <el-button type="primary" @click="saveIPConfig">保存配置</el-button>
             </el-col>
           </el-row>
@@ -42,7 +46,6 @@
           <i class="el-icon-s-operation" style="margin-right:8px;color:#409EFF;"></i>
           <span class="header-title">软件需求配置</span>
         </div>
-        <!-- <div slot="header">软件需求配置</div> -->
         <el-form :model="Requirement" label-width="100px">
           <el-row :gutter="20">
             <el-col :span="5">
@@ -122,7 +125,7 @@
         </div>
         <div style="margin-bottom: 15px">
           <el-button type="success" @click="triggerBuild">触发构建</el-button>
-          <el-button @click="getBuildStatus">刷新状态</el-button>
+          <el-button @click="getStatus">刷新状态</el-button>
           <el-button type="info" @click="queryLogs">查看日志</el-button>
         </div>
         <!-- wait / process / finish / error / success -->
@@ -140,6 +143,33 @@
           <el-button type="danger" @click="handleFail">不通过</el-button>
         </div>
 
+        <!-- 已提交构建的需求（居中 + 蓝色文字 + el-tag + 退出按钮） -->
+        <div v-if="submittedRequirements.length > 0" class="submitted-center">
+          <div v-for="r in submittedRequirements" :key="r.id" class="submitted-text">
+            <el-tag type="primary" effect="dark" size="small">{{ r.leesCode }}</el-tag>
+            <span class="info">{{ r.title }} ｜ 开发: {{ r.developerName }} ｜ 测试: {{ r.testerName }}</span>
+            <el-button type="danger" size="mini" plain @click="removeFromSubmitted(r)">退出构建</el-button>
+          </div>
+        </div>
+
+
+        <!-- 上：已提交构建的需求 -->
+        <!-- <el-table v-if="submittedRequirements.length > 0" :data="submittedRequirements"
+          style="width: 100%; margin-bottom: 20px;">
+          <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
+          <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
+          <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
+          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
+          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
+          <el-table-column label="操作" width="120">
+            <template slot-scope="scope">
+              <el-button type="danger" size="mini" @click="removeFromSubmitted(scope.row)">
+                退出构建
+              </el-button>
+            </template>
+</el-table-column>
+</el-table> -->
+
         <!-- 不通过原因对话框 -->
         <el-dialog title="输入不通过原因" :visible.sync="dialogVisible">
           <el-input type="textarea" v-model="failReason" placeholder="请输入不通过原因" rows="4"></el-input>
@@ -149,6 +179,30 @@
           </span>
         </el-dialog>
       </el-card>
+
+
+      <!-- 在 el-card 软件需求列表 上方新增 -->
+      <!-- <el-card shadow="hover" class="mb-3" v-if="submittedRequirements.length > 0">
+        <div slot="header">
+          已提交构建的需求
+        </div>
+
+        <el-table :data="submittedRequirements" style="width: 100%">
+          <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
+          <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
+          <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
+          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
+          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
+          <el-table-column label="操作" width="120">
+            <template slot-scope="scope">
+              <el-button type="danger" size="mini" @click="removeFromSubmitted(scope.row)">
+                退出构建
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card> -->
+
 
       <!-- 在 el-main 最下方，构建区之后 -->
       <el-card shadow="hover" class="mb-3">
@@ -168,9 +222,11 @@
 
           <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
 
-          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
+          <el-table-column prop="developerName" label="软件开发" width="100"></el-table-column>
 
-          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
+          <el-table-column prop="testerName" label="软件测试" width="100"></el-table-column>
+
+          <el-table-column prop="testerName" label="上机测试" width="100"></el-table-column>
         </el-table>
 
         <div style="margin-top: 10px; text-align: right;">
@@ -188,8 +244,8 @@
           max-height: 400px;
           overflow: auto;
         ">
-        {{ buildLog }}
-      </pre>
+    {{ buildLog }}
+  </pre>
     </el-dialog>
 
 
@@ -198,7 +254,7 @@
 </template>
 
 <script>
-import { queryIPConfig, addOrUpdate, buildProject, getLogs } from '@/api/Jenkins'
+import { queryIPConfig, addOrUpdate, buildProject, getBuildNumber, getBuildStatus, getLogs, queryStatus } from '@/api/Jenkins'
 import { requirementAddOrUpdate, requirementQuery, updateStep } from '@/api/requirement'
 
 export default {
@@ -227,6 +283,7 @@ export default {
         creatorName: 'yyg'
       },
       IPConfigList: [],
+      showRemoteConfig: false,
       repoList: [
         { id: 1, name: 'project-A' },
         { id: 2, name: 'project-B' }
@@ -245,7 +302,8 @@ export default {
       visibleLogs: [], // 分片展示
       showLog: false,
       requirementList: [], // 新增：软件需求列表
-      selectedRequirements: [] // 选中的需求
+      selectedRequirements: [], // 选中的需求
+      submittedRequirements: [] // 已提交构建的需求
     }
   },
   created() {
@@ -374,14 +432,22 @@ export default {
       if (step === 0) {
         this.activeStep = 2
         this.buildStatus = 'running'
-        const res = updateStep({ 'requirementId': requirement.id, 'step': this.activeStep })
+        updateStep({ 'requirementId': requirement.id, 'step': this.activeStep })
         console.log('triggerBuild', res)
       } else if (step === 2) {
+        //软件测试阶段
         this.buildStatus = 'running'
-        buildProject(jenkinsPipeline)
+      } else if (step === 3) {
+        //软件部署阶段
+        jenkinsPipeline.stage = 'build'
+        this.startBuild(jenkinsPipeline)
+
+      } else if (step == 4) {
+        //TODO:上机测试需要软件安装包正确传递到机器后再显示通过、不通过选项
+        jenkinsPipeline.stage = 'package'
+        this.startBuild(jenkinsPipeline)
+
       }
-
-
       // this.buildStatus = 'running'
       // this.activeStep = 1
       // this.$message.info('构建已触发')
@@ -390,21 +456,91 @@ export default {
 
       // buildProject(jenkinsPipeline)
     },
-    getBuildStatus() {
-      // TODO: 请求 Jenkins API，更新 activeStep 和 buildStatus
-      this.activeStep = Math.floor(Math.random() * 4) // demo
-      this.buildStatus = ['running', 'success', 'failed'][Math.floor(Math.random() * 3)]
-    },
 
+    async startBuild(jenkinsPipeline) {
+      console.log("startBuild")
+      const queueId = await buildProject(jenkinsPipeline);
+      console.log("startBuild queueId:", queueId)
+      let buildNumber = null;
+      const checkQueue = setInterval(async () => {
+        if (!buildNumber) {
+          buildNumber = await getBuildNumber({ 'queueId': queueId });
+          console.log("startBuild buildNumber:", buildNumber)
+          if (buildNumber) {
+            clearInterval(checkQueue);
+            this.pollBuildStatus('', buildNumber);
+          }
+        }
+      }, 3000);
+    },
 
     handlePass() {
       // 点击通过，进入下一步
       if (this.activeStep < 5) {
-        this.activeStep++
+        updateStep({ 'requirementId': this.selectedRequirements[0].id, 'step': this.activeStep + 1 }).then(res => {
+          this.activeStep++
+          if (this.activeStep == 4) {
+            this.showRemoteConfig = true;
+          } else {
+            this.showRemoteConfig = false;
+          }
+        })
       } else {
         this.activeStepStatus = 'success'
       }
       // 更新需求步骤，记录需求操作日志
+
+    },
+
+    /**
+     * 异步轮询状态
+     * 返回 
+     * building : bool
+     * result: string (SUCCESS / FAILURE / ABORTED)
+     */
+    async pollBuildStatus(jobName, buildNumer) {
+      const timer = setInterval(async () => {
+        let params = {
+          'jobName': '',
+          'buildNumber': buildNumer
+        }
+        const status = await getBuildStatus(params);
+        console.log('pollBuildStatus:', status)
+        if (!status.building) {
+          console.log('pollBuildStatus:', status.building)
+          // this.buildInfo = status;
+          if (status.result === 'SUCCESS') {
+            updateStep({ 'requirementId': this.selectedRequirements[0].id, 'step': this.activeStep + 1 }).then(res => {
+              this.activeStep++
+              this.activeStepStatus = 'running'
+            })
+          } else {
+            this.activeStepStatus = 'error'
+          }
+
+
+          clearInterval(timer)
+        }
+      }, 5000);
+    },
+
+    getStatus() {
+      // TODO: 请求 Jenkins API，更新 activeStep 和 buildStatus
+      // this.activeStep = Math.floor(Math.random() * 4) // demo
+      // this.buildStatus = ['running', 'success', 'failed'][Math.floor(Math.random() * 3)]
+
+      queryStatus({ 'step': this.activeStep }).then(res => {
+        if (res.result == 'FAILURE') {
+          this.activeStepStatus = 'error'
+        } else {
+          if (this.activeStep < 5) {
+            this.activeStep++
+          } else {
+            this.activeStepStatus = 'success'
+          }
+        }
+      })
+
     },
     handleFail() {
       // 点击不通过，弹出对话框
@@ -446,8 +582,29 @@ export default {
       }
       //更新当前需求状态
       let requirement = this.selectedRequirements[0]
+
+      // 从 requirementList 移除
+      this.requirementList = this.requirementList.filter(r => r.id !== requirement.id)
+
+      // 加入到 submittedRequirements
+      this.submittedRequirements.push(requirement)
+      // 更新当前需求状态
       this.activeStep = requirement.status
+      if (this.activeStep == 4) {
+        this.showRemoteConfig = true;
+      }
+      this.$message.success('需求已提交构建')
+    },
+    removeFromSubmitted(requirement) {
+      // 从 submittedRequirements 移除
+      this.submittedRequirements = this.submittedRequirements.filter(r => r.id !== requirement.id)
+
+      // 放回 requirementList
+      this.requirementList.push(requirement)
+
+      this.$message.info('需求已退出构建')
     }
+
   }
 }
 </script>
@@ -487,5 +644,34 @@ export default {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+}
+
+
+
+.submitted-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 15px 0;
+  gap: 8px;
+}
+
+.submitted-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #409EFF;
+  /* 蓝色 */
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.submitted-text .dot {
+  font-size: 14px;
+}
+
+.submitted-text .info {
+  min-width: 350px;
+  text-align: center;
 }
 </style>
