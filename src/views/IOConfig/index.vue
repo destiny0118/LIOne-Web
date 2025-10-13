@@ -131,7 +131,7 @@
 
 <script>
 import InterlockTable from "./InterlockTable.vue";
-
+import { ioTableInsert } from "@/api/ioconfig"
 
 export default {
     components: { InterlockTable },
@@ -175,9 +175,9 @@ export default {
             console.log("新建表：", name, type);
             const table = {
                 name, type, machineId, groups: [],
-                limits: [],
-                actions: [],
-                matrix: {}
+                // limits: [],
+                // actions: [],
+                // matrix: {}
             };
             this.tables.push(table);
             this.activeTableName = name;
@@ -223,6 +223,12 @@ export default {
             }
         },
         saveTable(table) {
+            ioTableInsert(table).then(res => {
+                console.log("queryIPConfig:", res)
+                this.IPConfigList = res
+            }).catch(err => {
+                this.$message.error('获取IPConfig数据失败: ' + err.message)
+            })
             console.log("保存表格：", table.name, table.groups);
             this.$message.success(`表格 ${table.name} 保存成功`);
         }
