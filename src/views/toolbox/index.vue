@@ -29,8 +29,8 @@
                 <h2 class="section-title">⚡ 电气工程部</h2>
                 <el-row :gutter="20">
                     <el-col :span="6" v-for="item in electricalTools" :key="item.name">
-                        <div>
-                            <el-card shadow="hover" class="tool-card" @click="goTo(item.path)">
+                        <div @click="goTo(item.path)">
+                            <el-card shadow="hover" class="tool-card">
                                 <div class="tool-icon">
                                     <i :class="item.icon"></i>
                                 </div>
@@ -40,7 +40,6 @@
                                 </div>
                             </el-card>
                         </div>
-
                     </el-col>
                 </el-row>
             </section>
@@ -50,15 +49,17 @@
                 <h2 class="section-title">⚙️ 机械工程部</h2>
                 <el-row :gutter="20">
                     <el-col :span="6" v-for="item in mechanicalTools" :key="item.name">
-                        <el-card shadow="hover" class="tool-card" @click="goTo(item.path)">
-                            <div class="tool-icon">
-                                <i :class="item.icon"></i>
-                            </div>
-                            <div class="tool-info">
-                                <h3>{{ item.name }}</h3>
-                                <p>{{ item.desc }}</p>
-                            </div>
-                        </el-card>
+                        <div @click="goTo(item.path)">
+                            <el-card shadow="hover" class="tool-card">
+                                <div class="tool-icon">
+                                    <i :class="item.icon"></i>
+                                </div>
+                                <div class="tool-info">
+                                    <h3>{{ item.name }}</h3>
+                                    <p>{{ item.desc }}</p>
+                                </div>
+                            </el-card>
+                        </div>
                     </el-col>
                 </el-row>
             </section>
@@ -68,15 +69,17 @@
                 <h2 class="section-title">📁 通用功能</h2>
                 <el-row :gutter="20">
                     <el-col :span="6" v-for="item in commonTools" :key="item.name">
-                        <el-card shadow="hover" class="tool-card" @click="goTo(item.path)">
-                            <div class="tool-icon">
-                                <i :class="item.icon"></i>
-                            </div>
-                            <div class="tool-info">
-                                <h3>{{ item.name }}</h3>
-                                <p>{{ item.desc }}</p>
-                            </div>
-                        </el-card>
+                        <div @click="goTo(item.path)">
+                            <el-card shadow="hover" class="tool-card">
+                                <div class="tool-icon">
+                                    <i :class="item.icon"></i>
+                                </div>
+                                <div class="tool-info">
+                                    <h3>{{ item.name }}</h3>
+                                    <p>{{ item.desc }}</p>
+                                </div>
+                            </el-card>
+                        </div>
                     </el-col>
                 </el-row>
             </section>

@@ -321,7 +321,7 @@ export const constantRoutes = [
     component: Layout,
     children: [
       {
-        path: '',
+        path: 'index',
         name: 'IOConfig',
         component: () => import('@/views/IOConfig/index.vue'),
         meta: { title: 'IO电位配置', hidden: true }
