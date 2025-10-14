@@ -144,31 +144,20 @@
         </div>
 
         <!-- 已提交构建的需求（居中 + 蓝色文字 + el-tag + 退出按钮） -->
-        <div v-if="submittedRequirements.length > 0" class="submitted-center">
-          <div v-for="r in submittedRequirements" :key="r.id" class="submitted-text">
-            <el-tag type="primary" effect="dark" size="small">{{ r.leesCode }}</el-tag>
-            <span class="info">{{ r.title }} ｜ 开发: {{ r.developerName }} ｜ 测试: {{ r.testerName }}</span>
-            <el-button type="danger" size="mini" plain @click="removeFromSubmitted(r)">退出构建</el-button>
+        <div v-if="submittedRequirements.length > 0" class="submitted-grid">
+          <div v-for="r in submittedRequirements" :key="r.id" class="submitted-row">
+            <div class="col tag-col">
+              <el-tag type="primary" effect="dark" size="small">{{ r.leesCode }}</el-tag>
+            </div>
+            <div class="col info-col">
+              {{ r.title }} ｜ 开发: {{ r.developerName }} ｜ 测试: {{ r.testerName }}
+            </div>
+            <div class="col button-col">
+              <el-button type="danger" size="mini" plain @click="removeFromSubmitted(r)">退出构建</el-button>
+            </div>
           </div>
         </div>
 
-
-        <!-- 上：已提交构建的需求 -->
-        <!-- <el-table v-if="submittedRequirements.length > 0" :data="submittedRequirements"
-          style="width: 100%; margin-bottom: 20px;">
-          <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
-          <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
-          <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
-          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
-          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
-          <el-table-column label="操作" width="120">
-            <template slot-scope="scope">
-              <el-button type="danger" size="mini" @click="removeFromSubmitted(scope.row)">
-                退出构建
-              </el-button>
-            </template>
-</el-table-column>
-</el-table> -->
 
         <!-- 不通过原因对话框 -->
         <el-dialog title="输入不通过原因" :visible.sync="dialogVisible">
@@ -180,30 +169,6 @@
         </el-dialog>
       </el-card>
 
-
-      <!-- 在 el-card 软件需求列表 上方新增 -->
-      <!-- <el-card shadow="hover" class="mb-3" v-if="submittedRequirements.length > 0">
-        <div slot="header">
-          已提交构建的需求
-        </div>
-
-        <el-table :data="submittedRequirements" style="width: 100%">
-          <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
-          <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
-          <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
-          <el-table-column prop="developerName" label="开发" width="100"></el-table-column>
-          <el-table-column prop="testerName" label="测试" width="100"></el-table-column>
-          <el-table-column label="操作" width="120">
-            <template slot-scope="scope">
-              <el-button type="danger" size="mini" @click="removeFromSubmitted(scope.row)">
-                退出构建
-              </el-button>
-            </template>
-          </el-table-column>
-        </el-table>
-      </el-card> -->
-
-
       <!-- 在 el-main 最下方，构建区之后 -->
       <el-card shadow="hover" class="mb-3">
         <div slot="header">
@@ -212,26 +177,15 @@
             提交选中需求构建
           </el-button>
         </div>
-
         <el-table :data="requirementList" style="width: 100%" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55"></el-table-column>
-
           <el-table-column prop="machineID" label="机台编号" width="120"></el-table-column>
-
           <el-table-column prop="leesCode" label="LEES编号" width="120"></el-table-column>
-
           <el-table-column prop="title" label="需求名称" width="200"></el-table-column>
-
           <el-table-column prop="developerName" label="软件开发" width="100"></el-table-column>
-
           <el-table-column prop="testerName" label="软件测试" width="100"></el-table-column>
-
           <el-table-column prop="testerName" label="上机测试" width="100"></el-table-column>
         </el-table>
-
-        <div style="margin-top: 10px; text-align: right;">
-
-        </div>
       </el-card>
     </el-main>
 
@@ -408,7 +362,7 @@ export default {
       this.$message.success('连接成功')
     },
     triggerBuild() {
-      let length = this.selectedRequirements.length
+      let length = this.submittedRequirements.length
 
       if (length == 0) {
         this.$message.warning('请先选择至少一个需求')
@@ -420,12 +374,13 @@ export default {
         return
       }
 
-      let requirement = this.selectedRequirements[0]
+      let requirement = this.submittedRequirements[0]
+      console.log("triggerBuild", requirement)
       let step = requirement.status
 
       let jenkinsPipeline = {
-        'gitRepo': requirement.gitRepo,
-        'gitBranch': requirement.gitBranch,
+        'gitRepo': 'https://gitee.com/destiny0118/NormalizingApp.git',
+        'gitBranch': 'master',
         'appVersion': '',
         'stage': 'all'
       }
@@ -559,7 +514,7 @@ export default {
         console.log("requirementQuery:", res)
         this.requirementList = res
       }).catch(err => {
-        this.$message.error('获取IPConfig数据失败: ' + err.message)
+        this.$message.error('获取需求列表失败: ' + err.message)
       })
     },
 
@@ -602,8 +557,19 @@ export default {
       // 放回 requirementList
       this.requirementList.push(requirement)
 
+      if (this.submittedRequirements.length > 0) {
+        this.activeStep = this.submittedRequirements[0].status;
+        if (this.activeStep == 4) {
+          this.showRemoteConfig = true;
+        }
+      } else {
+        this.activeStep = 0;
+        this.showRemoteConfig = false;
+      }
+
       this.$message.info('需求已退出构建')
     }
+
 
   }
 }
@@ -646,32 +612,27 @@ export default {
   align-items: center;
 }
 
-
-
-.submitted-center {
+.submitted-grid {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 10px;
+  /* 行间距 */
   margin: 15px 0;
-  gap: 8px;
 }
 
-.submitted-text {
-  display: flex;
+.submitted-row {
+  display: grid;
+  grid-template-columns: 120px 400px 120px;
+  /* 三列宽度可根据需求调整 */
   align-items: center;
+  /* 行内垂直居中 */
+  text-align: center;
+  /* 列内容水平居中 */
   gap: 10px;
+  /* 列间距 */
   color: #409EFF;
-  /* 蓝色 */
   font-size: 15px;
   font-weight: 500;
-}
-
-.submitted-text .dot {
-  font-size: 14px;
-}
-
-.submitted-text .info {
-  min-width: 350px;
-  text-align: center;
 }
 </style>

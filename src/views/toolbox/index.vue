@@ -29,15 +29,18 @@
                 <h2 class="section-title">⚡ 电气工程部</h2>
                 <el-row :gutter="20">
                     <el-col :span="6" v-for="item in electricalTools" :key="item.name">
-                        <el-card shadow="hover" class="tool-card" @click="goTo(item.path)">
-                            <div class="tool-icon">
-                                <i :class="item.icon"></i>
-                            </div>
-                            <div class="tool-info">
-                                <h3>{{ item.name }}</h3>
-                                <p>{{ item.desc }}</p>
-                            </div>
-                        </el-card>
+                        <div>
+                            <el-card shadow="hover" class="tool-card" @click="goTo(item.path)">
+                                <div class="tool-icon">
+                                    <i :class="item.icon"></i>
+                                </div>
+                                <div class="tool-info">
+                                    <h3>{{ item.name }}</h3>
+                                    <p>{{ item.desc }}</p>
+                                </div>
+                            </el-card>
+                        </div>
+
                     </el-col>
                 </el-row>
             </section>
@@ -95,7 +98,7 @@ export default {
 
             ],
             electricalTools: [
-                { name: 'IO 点位配置', icon: 'el-icon-cpu', desc: '点位信号与电位配置', path: '/io-config' },
+                { name: 'IO 点位配置', icon: 'el-icon-cpu', desc: '点位信号与电位配置', path: '/ioconfig/index' },
                 { name: '阀岛管理', icon: 'el-icon-s-operation', desc: '阀岛与信号映射管理', path: '/valve-island' }
             ],
             mechanicalTools: [

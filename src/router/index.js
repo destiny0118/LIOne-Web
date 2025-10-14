@@ -43,52 +43,6 @@ export const constantRoutes = [
     hidden: true
   },
 
-
-  // 🧩 软件工程部
-  // { path: '/pcn', name: 'PCN', component: () => import('@/views/software/PCN.vue'), meta: { title: '在线 PCN' } },
-  // { path: '/software-test', name: 'SoftwareTest', component: () => import('@/views/software/SoftwareTest.vue'), meta: { title: '软件提测' } },
-  // { path: '/log-analysis', name: 'LogAnalysis', component: () => import('@/views/software/LogAnalysis.vue'), meta: { title: '运行日志分析' } },
-  // { path: '/scheduler-visual', name: 'SchedulerVisual', component: () => import('@/views/software/SchedulerVisual.vue'), meta: { title: '调度可视化' } },
-  { path: '/version-compare', name: 'VersionCompare', component: () => import('@/views/software/VersionCompare.vue'), meta: { title: '版本对比' } },
-  // { path: '/alarm-center', name: 'AlarmCenter', component: () => import('@/views/software/AlarmCenter.vue'), meta: { title: '异常报警中心' } },
-
-  // // ⚡ 电气工程部
-  // { path: '/io-config', name: 'IOConfig', component: () => import('@/views/electrical/IOConfig.vue'), meta: { title: 'IO电位配置' } },
-  // { path: '/valve-group', name: 'ValveGroup', component: () => import('@/views/electrical/ValveGroup.vue'), meta: { title: '阀岛管理' } },
-  // { path: '/plc-monitor', name: 'PLCMonitor', component: () => import('@/views/electrical/PLCMonitor.vue'), meta: { title: 'PLC 在线监测' } },
-  // { path: '/wiring-check', name: 'WiringCheck', component: () => import('@/views/electrical/WiringCheck.vue'), meta: { title: '电气布线校验' } },
-  // { path: '/signal-simulator', name: 'SignalSimulator', component: () => import('@/views/electrical/SignalSimulator.vue'), meta: { title: '信号模拟器' } },
-
-  // // ⚙️ 机械工程部
-  // { path: '/machine-viewer', name: 'MachineViewer', component: () => import('@/views/mechanical/MachineViewer.vue'), meta: { title: '机台模型查看' } },
-  // { path: '/interference-check', name: 'InterferenceCheck', component: () => import('@/views/mechanical/InterferenceCheck.vue'), meta: { title: '运动干涉检测' } },
-  // { path: '/bom-compare', name: 'BOMCompare', component: () => import('@/views/mechanical/BOMCompare.vue'), meta: { title: 'BOM 差异比对' } },
-  // { path: '/cad-files', name: 'CADFiles', component: () => import('@/views/mechanical/CADFiles.vue'), meta: { title: 'CAD 文件管理' } },
-  // { path: '/machine-management', name: 'MachineManagement', component: () => import('@/views/mechanical/MachineManagement.vue'), meta: { title: '机台管理' } },
-
-  // // 🧪 工艺与测试部
-  // { path: '/recipe', name: 'Recipe', component: () => import('@/views/process/Recipe.vue'), meta: { title: 'Recipe 配方管理' } },
-  // { path: '/test-tasks', name: 'TestTasks', component: () => import('@/views/process/TestTasks.vue'), meta: { title: '测试工单管理' } },
-  // { path: '/data-analysis', name: 'DataAnalysis', component: () => import('@/views/process/DataAnalysis.vue'), meta: { title: '数据采集与分析' } },
-
-  // // 📦 项目与集成部
-  // { path: '/requirement-pool', name: 'RequirementPool', component: () => import('@/views/project/RequirementPool.vue'), meta: { title: '需求池管理' } },
-  // { path: '/integration-board', name: 'IntegrationBoard', component: () => import('@/views/project/IntegrationBoard.vue'), meta: { title: '集成状态看板' } },
-  // { path: '/risk-tracking', name: 'RiskTracking', component: () => import('@/views/project/RiskTracking.vue'), meta: { title: '风险与问题跟踪' } },
-
-  // // 🧰 现场服务部
-  // { path: '/fault-tracking', name: 'FaultTracking', component: () => import('@/views/service/FaultTracking.vue'), meta: { title: '故障追踪系统' } },
-  // { path: '/spare-parts', name: 'SpareParts', component: () => import('@/views/service/SpareParts.vue'), meta: { title: '备件库存管理' } },
-  // { path: '/customer-service', name: 'CustomerService', component: () => import('@/views/service/CustomerService.vue'), meta: { title: '客户服务记录' } },
-
-  // // 📁 通用功能
-  // { path: '/meeting-minutes', name: 'MeetingMinutes', component: () => import('@/views/common/MeetingMinutes.vue'), meta: { title: '会议纪要' } },
-  // { path: '/knowledge-base', name: 'KnowledgeBase', component: () => import('@/views/common/KnowledgeBase.vue'), meta: { title: '知识库' } },
-  // { path: '/task-wall', name: 'TaskWall', component: () => import('@/views/common/TaskWall.vue'), meta: { title: '任务墙' } },
-  // { path: '/approval', name: 'Approval', component: () => import('@/views/common/Approval.vue'), meta: { title: '审批流程' } },
-
-
-
   {
     path: '/jenkins',
     component: Layout,
@@ -129,32 +83,6 @@ export const constantRoutes = [
   },
 
   {
-    path: '/ioconfig',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        name: 'IOConfig',
-        component: () => import('@/views/IOConfig/index.vue'), // 你的 Jenkins 页面
-        meta: { title: 'IO点位配置', icon: 'el-icon-s-operation' }
-      }
-    ]
-  },
-
-  {
-    path: '/limitConfig',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        name: 'limitConfig',
-        component: () => import('@/views/limitConfig/index.vue'), // 你的 Jenkins 页面
-        meta: { title: '互锁点位配置', icon: 'el-icon-s-operation' }
-      }
-    ]
-  },
-
-  {
     path: '/gitlab',
     component: Layout,
     children: [
@@ -180,29 +108,17 @@ export const constantRoutes = [
   },
 
   {
-    path: '/personal-workstation',
+    path: '/',
+    redirect: '/personal-workstation',
     component: Layout,
     children: [
       {
-        path: 'index',
+        path: 'personal-workstation',
         name: '个人工作台',
         component: () => import('@/views/PersonalWorkstation/index.vue'), // 你的 Jenkins 页面
         meta: { title: '个人工作台', icon: 'el-icon-s-operation' }
       }
     ]
-  },
-
-
-  {
-    path: '/',
-    component: Layout,
-    redirect: '/dashboard',
-    children: [{
-      path: 'dashboard',
-      name: 'Dashboard',
-      component: () => import('@/views/dashboard/index'),
-      meta: { title: 'Dashboard', icon: 'dashboard' }
-    }]
   },
 
   {
@@ -227,18 +143,6 @@ export const constantRoutes = [
     ]
   },
 
-  {
-    path: '/form',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        name: 'Form',
-        component: () => import('@/views/form/index'),
-        meta: { title: 'Form', icon: 'form' }
-      }
-    ]
-  },
 
   {
     path: '/nested',
@@ -386,19 +290,44 @@ export const constantRoutes = [
   //   ]
   // },
 
-  // // ⚡ 电气工程部
+  // ⚡ 电气工程部
   // {
-  //   path: '/io-config',
+  //   path: '/ioconfig',
   //   component: Layout,
   //   children: [
   //     {
-  //       path: '',
+  //       path: 'index',
   //       name: 'IOConfig',
-  //       component: () => import('@/views/electrical/IOConfig.vue'),
-  //       meta: { title: 'IO电位配置', hidden: true }
+  //       component: () => import('@/views/IOConfig/index.vue'), // 你的 Jenkins 页面
+  //       meta: { title: 'IO点位配置', icon: 'el-icon-s-operation' }
   //     }
   //   ]
   // },
+
+  // {
+  //   path: '/limitConfig',
+  //   component: Layout,
+  //   children: [
+  //     {
+  //       path: 'index',
+  //       name: 'limitConfig',
+  //       component: () => import('@/views/limitConfig/index.vue'), // 你的 Jenkins 页面
+  //       meta: { title: '互锁点位配置', icon: 'el-icon-s-operation' }
+  //     }
+  //   ]
+  // },
+  {
+    path: '/ioconfig',
+    component: Layout,
+    children: [
+      {
+        path: '',
+        name: 'IOConfig',
+        component: () => import('@/views/IOConfig/index.vue'),
+        meta: { title: 'IO电位配置', hidden: true }
+      }
+    ]
+  },
   // {
   //   path: '/valve-group',
   //   component: Layout,

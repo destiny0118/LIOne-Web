@@ -79,7 +79,7 @@ export default {
                     buildId: 147,
                     buildTime: "2025-10-10 09:20:00",
                     builder: "Destiny",
-                    status: "FAILURE",
+                    status: "SUCCESS",
                     packageUrl: null,
                     showDetails: false,
                     changelog: [
