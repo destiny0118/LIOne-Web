@@ -194,6 +194,20 @@ export default {
             });
             this.selectedActions = [];
         },
+        // ✅ 这里是你缺少的 confirmLimitSelect
+        confirmLimitSelect() {
+            this.selectedLimits.forEach((signalName) => {
+                if (!this.table.limits.includes(signalName)) {
+                    this.table.limits.push(signalName);
+                    this.table.matrix[signalName] = {};
+                    this.table.actions.forEach((a) => {
+                        this.$set(this.table.matrix[signalName], a, "");
+                    });
+                }
+            });
+            this.selectedLimits = [];
+            this.$message.success("Limit 点位已添加");
+        },
         addAction() {
             // if (!this.newAction || this.table.actions?.includes(this.newAction)) return;
             // this.table.actions = this.table.actions || [];

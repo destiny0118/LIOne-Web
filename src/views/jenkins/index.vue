@@ -413,7 +413,6 @@ export default {
     },
 
     async startBuild(jenkinsPipeline) {
-      console.log("startBuild")
       const queueId = await buildProject(jenkinsPipeline);
       console.log("startBuild queueId:", queueId)
       let buildNumber = null;
@@ -472,8 +471,6 @@ export default {
           } else {
             this.activeStepStatus = 'error'
           }
-
-
           clearInterval(timer)
         }
       }, 5000);
