@@ -32,9 +32,11 @@ export default {
     getBreadcrumb() {
       // only show routes with meta.title
       let matched = this.$route.matched.filter(item => item.meta && item.meta.title)
-      const first = matched[0]
+      // const first = matched[0]
+      // 判断整个 matched 中是否包含 dashboard
+      const hasDashboard = matched.some(item => this.isDashboard(item))
 
-      if (!this.isDashboard(first)) {
+      if (!hasDashboard) {
         matched = [{ path: '/personal-workstation', meta: { title: '首页' } }].concat(matched)
       }
 
@@ -45,7 +47,7 @@ export default {
       if (!name) {
         return false
       }
-      return name.trim().toLocaleLowerCase() === 'personal-workstation'.toLocaleLowerCase()
+      return name.trim().toLocaleLowerCase() === '个人工作台'.toLocaleLowerCase()
     },
     pathCompile(path) {
       // To solve this problem https://github.com/PanJiaChen/vue-element-admin/issues/561

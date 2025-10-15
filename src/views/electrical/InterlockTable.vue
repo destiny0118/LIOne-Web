@@ -1,89 +1,63 @@
-<!-- <template>
-    <div>
-        <div style="margin-bottom: 10px; display: flex; gap: 10px;">
-            <el-select v-model="newAction" placeholder="选择Action" filterable>
-                <el-option v-for="opt in diDoOptions" :key="opt.id" :label="opt.signalName || opt.module"
-                    :value="opt.signalName || opt.module" />
-            </el-select>
-            <el-button type="primary" @click="addAction">添加Action</el-button>
-
-            <el-select v-model="newLimit" placeholder="选择Limit" filterable>
-                <el-option v-for="opt in diDoOptions" :key="opt.id" :label="opt.signalName || opt.module"
-                    :value="opt.signalName || opt.module" />
-            </el-select>
-            <el-button type="primary" @click="addLimit">添加Limit</el-button>
-        </div>
-
-        <el-table :data="table.limits.map(l => ({ limit: l, ...table.matrix[l] }))" border stripe>
-            <el-table-column prop="limit" label="Limit / Action" width="180" fixed></el-table-column>
-
-            <el-table-column v-for="action in table.actions" :key="action" :label="action">
-                <template #default="{ row }">
-                    <el-input v-model="row[action]" size="small"></el-input>
-                </template>
-            </el-table-column>
-        </el-table>
-
-        <div style="margin-top: 10px; text-align: right;">
-            <el-button type="success" @click="saveTable">保存</el-button>
-        </div>
-    </div>
-</template> -->
-
 <template>
     <div>
         <!-- 选择 Action 或 Limit -->
         <div style="margin-bottom: 10px; display: flex; gap: 10px;">
-            <!-- 选择 Action 点位 -->
-            <el-cascader v-model="selectedActions" :options="cascadeOptions" :props="cascaderProps" clearable
-                collapse-tags placeholder="选择 Action 点位" style="width: 260px;"></el-cascader>
-            <el-button type="primary" @click="confirmActionSelect">添加 Action</el-button>
-            <!-- Action 多级选择 -->
+            <!-- Action 选择 -->
+            <div>
+                <el-popover placement="bottom-start" width="auto" trigger="click" :visible.sync="panelVisibleActions"
+                    popper-class="action-cascader-popover">
+                    <el-cascader-panel v-model="selectedActionsTemp" :options="cascadeOptions" :props="cascaderProps"
+                        class="action-cascader-panel" />
+                    <div style="text-align: right; margin-top: 10px;">
+                        <el-button size="small" @click="panelVisibleActions = false">取消</el-button>
+                        <el-button size="small" type="primary" @click="confirmActionSelect">确定</el-button>
+                    </div>
 
-            <!-- Limit 多级选择 -->
-            <el-popover placement="bottom-start" width="400px" trigger="click">
-                <template #reference>
-                    <el-button type="primary">选择 Limit 点位</el-button>
-                </template>
+                    <template slot="reference">
+                        <el-button type="primary" @click="panelVisibleActions = true">选择 Action 点位</el-button>
+                    </template>
+                </el-popover>
+            </div>
 
-                <el-collapse v-model="expandedTablesLimit">
-                    <el-collapse-item v-for="(table, tIndex) in diDoTables" :key="tIndex" :name="tIndex">
-                        <template #title>
-                            <b>{{ table.name }}</b>
-                        </template>
+            <!-- Limit 选择 -->
+            <div>
+                <el-popover placement="bottom-start" width="auto" trigger="click" :visible.sync="panelVisibleLimits"
+                    popper-class="action-cascader-popover">
+                    <el-cascader-panel v-model="selectedLimitsTemp" :options="cascadeOptions" :props="cascaderProps"
+                        class="action-cascader-panel" />
+                    <div style="text-align: right; margin-top: 10px;">
+                        <el-button size="small" @click="panelVisibleLimits = false">取消</el-button>
+                        <el-button size="small" type="primary" @click="confirmLimitSelect">确定</el-button>
+                    </div>
 
-                        <el-collapse v-model="expandedGroupsLimit">
-                            <el-collapse-item v-for="(group, gIndex) in table.groups" :key="gIndex"
-                                :name="`${tIndex}-${gIndex}`">
-                                <template #title>
-                                    {{ group.title }}
-                                </template>
-
-                                <el-checkbox-group v-model="selectedLimits">
-                                    <el-checkbox v-for="(row, rIndex) in group.rows" :key="rIndex"
-                                        :label="row.signalName">
-                                        {{ row.signalName }}
-                                    </el-checkbox>
-                                </el-checkbox-group>
-                            </el-collapse-item>
-                        </el-collapse>
-                    </el-collapse-item>
-                </el-collapse>
-
-                <div style="text-align: right; margin-top: 8px;">
-                    <el-button size="small" type="success" @click="confirmLimitSelect">确认添加</el-button>
-                </div>
-            </el-popover>
+                    <template slot="reference">
+                        <el-button type="primary" @click="panelVisibleLimits = true">选择 Limit 点位</el-button>
+                    </template>
+                </el-popover>
+            </div>
         </div>
 
-        <!-- 表格 -->
-        <el-table :data="table.limits.map(l => ({ limit: l, ...table.matrix[l] }))" border stripe>
+        <!-- 矩阵表格 -->
+        <el-table :data="tableMatrix" border stripe>
+            <!-- 第一列：Limit -->
             <el-table-column prop="limit" label="Limit / Action" width="180" fixed></el-table-column>
 
-            <el-table-column v-for="action in table.actions" :key="action" :label="action">
+            <!-- 动态生成 Action 列 -->
+            <!-- <el-table-column v-for="action in table.actions" :key="action" :label="action">
                 <template #default="{ row }">
-                    <el-input v-model="row[action]" size="small"></el-input>
-                </template>
+                    <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.limit, action, $event)">
+                        {{ row[action] }}
+                    </el-checkbox>
+                </template> -->
+            <!-- Logic 行显示输入框，其它行显示勾选 X1、X2 -->
+            <template v-if="row.isLogic">
+                <el-input v-model="row[action]" size="small" />
+            </template>
+            <template v-else>
+                <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.limit, action, $event)">
+                    {{ row[action] }}
+                </el-checkbox>
+            </template>
             </el-table-column>
         </el-table>
 
@@ -94,78 +68,31 @@
 </template>
 
 <script>
-import { title } from '@/settings';
-
 export default {
     props: {
-        // table: { type: Object, required: true },
-        // diDoTables: { type: Array, default: () => [] }
+        diDoTables: { type: Array, default: () => [] }
     },
     data() {
         return {
-            diDoTables: [
-                {
-                    name: "点位表 A",
-                    groups: [
-                        {
-                            title: "阀岛组 1",
-                            rows: [
-                                { signalName: "Valve_A1" },
-                                { signalName: "Valve_A2" },
-                                { signalName: "Valve_A3" },
-                                { signalName: "Valve_A1" },
-                                { signalName: "Valve_A2" },
-                                { signalName: "Valve_A3" },
-                                { signalName: "Valve_A1" },
-                                { signalName: "Valve_A2" },
-                                { signalName: "Valve_A3" },
-                            ],
-                        },
-                        {
-                            title: "阀岛组 2",
-                            rows: [{ signalName: "Valve_B1" }, { signalName: "Valve_B2" }],
-                        },
-                    ],
-                },
-                {
-                    name: "点位表 B",
-                    groups: [
-                        {
-                            title: "阀岛组 X",
-                            rows: [{ signalName: "Sensor_X1" }, { signalName: "Sensor_X2" }],
-                        },
-                    ],
-                },
-            ],
-            // ✅ Cascader props 设置
+            panelVisibleActions: true,
+            panelVisibleLimits: true,
             cascaderProps: {
-                multiple: true, // 支持多选
-                emitPath: false, // 只返回最后一级（点位名）
+                multiple: true,
+                emitPath: false,
                 value: "value",
                 label: "label",
                 children: "children",
             },
-            expandedTablesAction: [],
-            expandedGroupsAction: [],
-            expandedTablesLimit: [],
-            expandedGroupsLimit: [],
-            selectedActions: [],
-            selectedLimits: [],
+            selectedActionsTemp: [],
+            selectedLimitsTemp: [],
             table: {
-                limits: [],
                 actions: [],
-                matrix: {}
+                limits: [],
+                matrix: {}, // { action: [limit1, limit2, ...] } 按列存储
             },
-            newAction: "",
-            newLimit: ""
         };
     },
     computed: {
-        diDoOptions() {
-            console.log("diDoTables:", this.diDoTables);
-            return this.diDoTables.flatMap(t => t.groups.flatMap(g => g.rows));
-        },
-        // ✅ 生成级联结构数据
         cascadeOptions() {
             return this.diDoTables.map((table) => ({
                 label: table.name,
@@ -180,62 +107,80 @@ export default {
                 })),
             }));
         },
+        tableMatrix() {
+            const matrix = this.table.limits.map(limit => {
+                const row = { limit };
+                this.table.actions.forEach(action => {
+                    const index = this.table.matrix[action]?.indexOf(limit);
+                    row[action] = index >= 0 ? `X${index + 1}` : "";
+                });
+                if (limit == 'Logic')
+                    row['isLogic'] = true;
+                else
+                    row['isLogic'] = false;
+                return row;
+            });
+            console.log(matrix)
+
+            // 添加 Logic 行
+            // const logicRow = { limit: "Logic", isLogic: true };
+            // this.table.actions.forEach(action => {
+            //     logicRow[action] = this.logicRow[action] || "";
+            // });
+            // matrix.push(logicRow);
+
+            return matrix;
+        }
     },
     methods: {
         confirmActionSelect() {
-            this.selectedActions.forEach((signalName) => {
-                if (!this.table.actions.includes(signalName)) {
-                    this.table.actions.push(signalName);
-                    this.table.limits.forEach((l) => {
-                        if (!this.table.matrix[l]) this.table.matrix[l] = {};
-                        this.$set(this.table.matrix[l], signalName, "");
-                    });
+            this.selectedActionsTemp.forEach(action => {
+                if (!this.table.actions.includes(action)) {
+                    this.table.actions.push(action);
+                    this.table.matrix[action] = []; // 初始化列
                 }
             });
-            this.selectedActions = [];
+            this.selectedActionsTemp = [];
         },
-        // ✅ 这里是你缺少的 confirmLimitSelect
         confirmLimitSelect() {
-            this.selectedLimits.forEach((signalName) => {
-                if (!this.table.limits.includes(signalName)) {
-                    this.table.limits.push(signalName);
-                    this.table.matrix[signalName] = {};
-                    this.table.actions.forEach((a) => {
-                        this.$set(this.table.matrix[signalName], a, "");
-                    });
+            this.selectedLimitsTemp.forEach(limit => {
+                if (!this.table.limits.includes(limit)) {
+                    this.table.limits.push(limit);
                 }
             });
-            this.selectedLimits = [];
-            this.$message.success("Limit 点位已添加");
+            this.table.limits.push("Logic")
+            this.selectedLimitsTemp = [];
         },
-        addAction() {
-            // if (!this.newAction || this.table.actions?.includes(this.newAction)) return;
-            // this.table.actions = this.table.actions || [];
-            // this.table.matrix = this.table.matrix || {};
-            // this.table.actions.push(this.newAction);
-            // this.table.limits?.forEach(l => {
-            //     this.table.matrix[l] = this.table.matrix[l] || {};
-            //     this.$set(this.table.matrix[l], this.newAction, "");
-            // });
-            // this.newAction = "";
-        },
-        addLimit() {
-            // if (!this.newLimit || this.table.limits?.includes(this.newLimit)) return;
-            // this.table.limits = this.table.limits || [];
-            // this.table.matrix = this.table.matrix || {};
-            // this.table.limits.push(this.newLimit);
-            // this.$set(this.table.matrix, this.newLimit, {});
-            // this.table.actions?.forEach(a => {
-            //     this.$set(this.table.matrix[this.newLimit], a, "");
-            // });
-            // this.newLimit = "";
+        onCellChange(row, limit, action, checked) {
+            const col = this.table.matrix[action];
+            if (checked) {
+
+                if (!col.includes(limit)) col.push(limit);
+                // 获取 col 的长度作为序号
+                const index = col.indexOf(limit) + 1; // 序号从 1 开始
+                row[action] = "X" + index;
+            } else {
+                row[action] = ""
+
+                const idx = col.indexOf(limit);
+                if (idx >= 0) col.splice(idx, 1);
+            }
         },
         saveTable() {
-            console.log("保存 Interlock 表矩阵：", this.table);
-            this.$message.success(`Interlock 表 ${this.table.name} 保存成功`);
+            console.log("保存 Interlock 表矩阵：", this.table.matrix);
+            this.$message.success("Interlock 表保存成功");
         }
     }
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.action-cascader-popover {
+    overflow-x: auto;
+    max-width: 520px;
+}
+
+.action-cascader-panel {
+    display: inline-flex;
+}
+</style>
