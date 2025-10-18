@@ -43,21 +43,21 @@
             <el-table-column prop="limit" label="Limit / Action" width="180" fixed></el-table-column>
 
             <!-- 动态生成 Action 列 -->
-            <!-- <el-table-column v-for="action in table.actions" :key="action" :label="action">
+            <el-table-column v-for="action in table.actions" :key="action" :label="action">
                 <template #default="{ row }">
                     <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.limit, action, $event)">
                         {{ row[action] }}
                     </el-checkbox>
-                </template> -->
-            <!-- Logic 行显示输入框，其它行显示勾选 X1、X2 -->
-            <template v-if="row.isLogic">
+                </template>
+                <!-- Logic 行显示输入框，其它行显示勾选 X1、X2 -->
+                <!-- <template v-if="row.isLogic">
                 <el-input v-model="row[action]" size="small" />
             </template>
             <template v-else>
                 <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.limit, action, $event)">
                     {{ row[action] }}
                 </el-checkbox>
-            </template>
+            </template> -->
             </el-table-column>
         </el-table>
 
