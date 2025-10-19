@@ -61,6 +61,20 @@
             </el-table-column>
         </el-table>
 
+        <!-- ===== Logic 表格（单独一行） ===== -->
+        <el-table :show-header="false" :data="tableMatrixLogic" border stripe :style="{ marginTop: '-1px' }"
+            :span-method="arraySpanMethod" class="interlock-table">
+            <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
+            <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
+            <el-table-column prop="description" label="Description" width="200"></el-table-column>
+
+            <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
+                <template #default="{ row }">
+                    <el-input v-model="row[action]" size="small" placeholder="Logic" />
+                </template>
+            </el-table-column>
+        </el-table>
+
         <div style="margin-top: 10px; text-align: right;">
             <el-button type="success" @click="saveTable">保存</el-button>
         </div>
@@ -123,6 +137,9 @@ export default {
                 return row;
             });
             return matrix;
+        },
+        tableMatrixLogic() {
+            return this.tableMatrix.filter(r => r.isLogic);
         }
     },
     methods: {
@@ -164,7 +181,19 @@ export default {
         saveTable() {
             console.log("保存矩阵数据：", this.table.matrix);
             this.$message.success("Interlock 表保存成功");
-        }
+        },
+        /*
+        通过给table传入span-method方法可以实现合并行或列，方法的参数是一个对象，里面包含当前行row、当前列column、当前行号rowIndex、当前列号columnIndex四个属性。该函数可以返回一个包含两个元素的数组，第一个元素代表rowspan，第二个元素代表colspan。 也可以返回一个键名为rowspan和colspan的对象。
+        */
+        arraySpanMethod({ row, column, rowIndex, columnIndex }) {
+            if (rowIndex === 0) {
+                if (columnIndex === 0) {
+                    return [1, 3];
+                } else if (columnIndex === 1 || columnIndex === 2) {
+                    return [0, 0];
+                }
+            }
+        },
     }
 };
 </script>
@@ -177,6 +206,13 @@ export default {
 
 .action-cascader-panel {
     display: inline-flex;
+}
+
+/* 让上下两个表格列宽对齐 */
+.interlock-table ::v-deep(.el-table__header-wrapper table),
+.interlock-table ::v-deep(.el-table__body-wrapper table) {
+    table-layout: fixed !important;
+    width: 100%;
 }
 
 /* 表格对齐风格更接近 Excel */
