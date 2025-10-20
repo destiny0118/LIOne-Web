@@ -7,3 +7,11 @@ export function ioTableInsert(data) {
         data: data
     })
 }
+
+export function ioTableQuery(params) {
+    return request({
+        url: '/ioconfig/ioTableQuery',
+        method: 'get',
+        params: params
+    })
+}

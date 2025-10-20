@@ -45,18 +45,13 @@
             <el-table-column prop="description" label="Description" width="200"></el-table-column>
 
             <!-- 动态 Action 列 -->
-            <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
+            <el-table-column v-for="action in table.actions" :key="action.signalName" :label="action.signalName"
+                align="center">
                 <template #default="{ row }">
-                    <!-- Logic 行显示输入框 -->
-                    <template v-if="row.isLogic">
-                        <el-input v-model="row[action]" size="small" placeholder="Logic" />
-                    </template>
                     <!-- 其他行显示 X1/X2 可选 -->
-                    <template v-else>
-                        <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.signal, action, $event)">
-                            {{ row[action] }}
-                        </el-checkbox>
-                    </template>
+                    <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.signal, action, $event)">
+                        {{ row[action] }}
+                    </el-checkbox>
                 </template>
             </el-table-column>
         </el-table>
@@ -70,7 +65,7 @@
 
             <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
                 <template #default="{ row }">
-                    <el-input v-model="row[action]" size="small" placeholder="Logic" />
+                    <el-input v-model="row[action]" size="small" placeholder="" />
                 </template>
             </el-table-column>
         </el-table>
@@ -116,7 +111,10 @@ export default {
                     value: group.title,
                     children: group.rows.map(row => ({
                         label: row.signalName,
-                        value: row.signalName
+                        value: {
+                            signalName: row.signalName,
+                            signalDefinition: row.signalDefinition
+                        }
                     }))
                 }))
             }));
@@ -124,45 +122,64 @@ export default {
         tableMatrix() {
             const matrix = this.table.limits.map(limit => {
                 const row = {
-                    condition: limit, // Condition 列
-                    signal: limit, // 实际可填信号名
+                    condition: limit.signalName, // Condition 列
+                    signal: limit.signalDefinition, // 实际可填信号名
                     description: "", // 预留 Description 列
-                    isLogic: limit === "Logic"
                 };
 
-                this.table.actions.forEach(action => {
-                    const index = this.table.matrix[action]?.indexOf(limit);
-                    row[action] = index >= 0 ? `X${index + 1}` : "";
+                this.table.actions.forEach(actionObj => {
+                    const index = this.table.matrix[actionObj.signalName]?.indexOf(limit.signalName);
+                    row[actionObj.signalName] = index >= 0 ? `X${index + 1}` : "";
                 });
                 return row;
             });
             return matrix;
         },
         tableMatrixLogic() {
-            return this.tableMatrix.filter(r => r.isLogic);
+            const row = {
+                condition: "Logic", // Condition 列
+                signal: "", // 实际可填信号名
+                description: "", // 预留 Description 列
+            };
+
+            this.table.actions.forEach(actionObj => {
+                // const index = this.table.matrix[actionObj]?.indexOf(limit);
+                row[actionObj.signalName] = "";
+            });
+            return [row];
+            // return this.tableMatrix.filter(r => r.isLogic);
         }
     },
     methods: {
         confirmActionSelect() {
-            this.selectedActionsTemp.forEach(action => {
-                if (!this.table.actions.includes(action)) {
-                    this.table.actions.push(action);
-                    this.table.matrix[action] = [];
+            this.selectedActionsTemp.forEach(actionObj => {
+                console.log('选中对象:', actionObj.signalName, actionObj.module);
+                if (!this.table.actions.find(a => a.signalName === actionObj.signalName)) {
+                    this.table.actions.push(actionObj);
+                    this.table.matrix[actionObj.signalName] = [];
                 }
             });
+            // this.selectedActionsTemp.forEach(action => {
+            //     if (!this.table.actions.includes(action)) {
+            //         this.table.actions.push(action);
+            //         this.table.matrix[action] = [];
+            //     }
+            // });
             this.selectedActionsTemp = [];
             this.panelVisibleActions = false;
         },
         confirmLimitSelect() {
-            this.selectedLimitsTemp.forEach(limit => {
-                if (!this.table.limits.includes(limit)) {
-                    this.table.limits.push(limit);
+            this.selectedLimitsTemp.forEach(limitObj => {
+                if (!this.table.limits.find(a => a.signalName === limitObj.signalName)) {
+                    this.table.limits.push(limitObj)
                 }
-            });
-            // 永远在最后添加 Logic 行
-            if (!this.table.limits.includes("Logic")) {
-                this.table.limits.push("Logic");
-            }
+            })
+
+            // this.selectedLimitsTemp.forEach(limit => {
+            //     if (!this.table.limits.includes(limit)) {
+            //         this.table.limits.push(limit);
+            //     }
+            // });
             this.selectedLimitsTemp = [];
             this.panelVisibleLimits = false;
         },

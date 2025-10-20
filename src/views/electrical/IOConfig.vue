@@ -3,8 +3,14 @@
         <el-card>
             <!-- 搜索 + 新建按钮 -->
             <div style="margin-bottom: 10px; display: flex; justify-content: space-between;">
-                <el-input v-model="searchQuery" placeholder="搜索点位表" size="small" clearable @clear="searchTables"
-                    @input="searchTables" style="width: 250px;" />
+                <div style="display: flex; gap: 8px;">
+                    <el-input v-model="machineId" placeholder="搜索点位表" size="small" clearable style="width: 150px;" />
+                    <el-button type="info" size="small" @click="queryTables">
+                        选择点位表
+                    </el-button>
+                </div>
+                <!-- <el-input v-model="machineId" placeholder="搜索点位表" size="small" clearable @clear="searchTables"
+                    @input="searchTables" style="width: 250px;" /> -->
                 <el-button type="primary" size="small" @click="showAddDialog = true">
                     新建点位表
                 </el-button>
@@ -79,7 +85,7 @@
                             </el-table>
                         </div>
                         <!-- 新增分组 -->
-                        <div style="margin-top: 15px; display: flex; justify-content: space-between;">
+                        <!-- <div style="margin-top: 15px; display: flex; justify-content: space-between;">
                             <el-dropdown @command="item => addGroup(table, item)">
                                 <el-button type="primary">
                                     新增分组 <i class="el-icon-arrow-down el-icon--right"></i>
@@ -93,7 +99,13 @@
                                 </el-dropdown-menu>
                             </el-dropdown>
                             <el-button type="success" size="small" @click="saveTable(table)">保存</el-button>
+                        </div> -->
+                        <!-- 新增分组 -->
+                        <div style="margin-top: 15px; display: flex; justify-content: space-between;">
+                            <el-button type="primary" @click="openAddGroupDialog(table)">新增分组</el-button>
+                            <el-button type="success" size="small" @click="saveTable(table)">保存</el-button>
                         </div>
+
                     </div>
                 </el-tab-pane>
             </el-tabs>
@@ -126,12 +138,32 @@
                 <el-button type="primary" @click="createNewTable">创建</el-button>
             </span>
         </el-dialog>
+
+        <!-- 新增分组弹窗 -->
+        <el-dialog title="新增分组" :visible.sync="showAddGroupDialog">
+            <el-form>
+                <el-form-item label="阀岛类型" label-width="100px">
+                    <el-select v-model="selectedValveIsland" placeholder="选择阀岛类型">
+                        <el-option v-for="item in valveIslandDict" :key="item.label" :label="item.label"
+                            :value="item" />
+                    </el-select>
+                </el-form-item>
+
+                <el-form-item label="分组编号" label-width="100px">
+                    <el-input-number v-model="selectedGroupIndex" :min="1" />
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="showAddGroupDialog = false">取消</el-button>
+                <el-button type="primary" @click="confirmAddGroup">确认</el-button>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
 <script>
 import InterlockTable from "./InterlockTable.vue";
-import { ioTableInsert } from "@/api/ioconfig"
+import { ioTableInsert, ioTableQuery } from "@/api/ioconfig"
 
 export default {
     components: { InterlockTable },
@@ -146,13 +178,19 @@ export default {
                 id: ""
             },
 
-            searchQuery: "",
+            machineId: "",
             filteredTables: [],
             valveIslandDict: [
                 { label: 'EL2809-EL06', value: '6' },
                 { label: 'EL2624-EL07', value: '7' },
                 { label: 'EL1008-EL10', value: '10' }],//电气阀岛配置
             valveIslandCounter: {},   //电气阀岛计数器
+
+            // 👇 新增分组弹窗控制
+            showAddGroupDialog: false,
+            currentTableForAdd: null,
+            selectedValveIsland: null,
+            selectedGroupIndex: 1,
         };
     },
     computed: {
@@ -175,24 +213,37 @@ export default {
             console.log("新建表：", name, type);
             const table = {
                 name, type, machineId, groups: [],
-                // limits: [],
-                // actions: [],
-                // matrix: {}
             };
             this.tables.push(table);
             this.activeTableName = name;
             this.showAddDialog = false;
             this.newTableConfig.type = type;
             this.newTableConfig.name = "";
-            this.searchTables();
         },
         removeTable(tabName) {
             const index = this.tables.findIndex(t => t.name === tabName);
             if (index !== -1) this.tables.splice(index, 1);
             this.searchTables();
         },
+
+        openAddGroupDialog(table) {
+            this.currentTableForAdd = table;
+            this.selectedValveIsland = null;
+            this.selectedGroupIndex = 1;
+            this.showAddGroupDialog = true;
+        },
+        confirmAddGroup() {
+            if (!this.selectedValveIsland) {
+                this.$message.warning("请选择阀岛类型");
+                return;
+            }
+            const item = this.selectedValveIsland;
+            const index = this.selectedGroupIndex;
+            this.addGroup(this.currentTableForAdd, item, index);
+            this.showAddGroupDialog = false;
+        },
         // item为一个阀岛元素
-        addGroup(table, item) {
+        addGroup(table, item, index) {
             this.valveIslandCounter[item.label] = (this.valveIslandCounter[item.label] || 0) + 1;
             console.log("addGroup:", this.valveIslandCounter)
             const title = `${item.label}-${this.valveIslandCounter[item.label]}`;
@@ -201,8 +252,8 @@ export default {
             const rows = Array.from({ length: rowCount }, (_, i) => ({
                 item: ++itemCounter,
                 module: `${item.label}-${this.valveIslandCounter[item.label]}-${i + 1}`,  //阀岛名-第几个-第几个接口
-                signalName: `${table.type}-`,
-                signalDefinition: "",
+                signalName: `${table.type}${index}_${i + 1}`,
+                signalDefinition: "DI_",
                 signalCharacter: "",
                 version: "",
                 versionDefinition: "",
@@ -214,7 +265,7 @@ export default {
             table.groups.splice(index, 1);
         },
         searchTables() {
-            const query = this.searchQuery.toLowerCase();
+            const query = this.machineId.toLowerCase();
             this.filteredTables = this.tables.filter(t =>
                 t.name.toLowerCase().includes(query)
             );
@@ -231,6 +282,16 @@ export default {
             })
             console.log("保存表格：", table.name, table.groups);
             this.$message.success(`表格 ${table.name} 保存成功`);
+        },
+        queryTables() {
+            ioTableQuery({ 'machineId': this.machineId }).then(res => {
+                console.log("queryTables", res)
+                this.tables = res
+                this.activeTableName = res[0].name
+                this.filteredTables = res[0]
+                console.log(this.activeTableName)
+                console.log(this.filteredTables)
+            })
         }
     },
 };
