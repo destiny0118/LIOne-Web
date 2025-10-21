@@ -57,7 +57,7 @@
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
             <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
             <el-table-column prop="description" label="Description" width="200">
-                <el-input v-model="limitName[condition]" size="small" placeholder="" />
+                <!-- <el-input v-model="limitName[condition]" size="small" placeholder="" /> -->
             </el-table-column>
 
             <!-- 动态 Action 列 -->
@@ -72,7 +72,7 @@
         </el-table>
 
         <!-- ===== Logic 表格（单独一行） ===== -->
-        <el-table :show-header="false" :data="tableMatrixLogic" border stripe :style="{ marginTop: '-1px' }"
+        <el-table :show-header="false" :data="tableLogic" border stripe :style="{ marginTop: '-1px' }"
             :span-method="arraySpanMethod" class="interlock-table">
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
             <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
@@ -87,6 +87,7 @@
 
         <div style="margin-top: 10px; text-align: right;">
             <el-button type="success" @click="saveTable">保存</el-button>
+            <el-button @click="loadSavedTable">回显(加载)</el-button>
         </div>
     </div>
 </template>
@@ -141,6 +142,23 @@ export default {
                 }))
             }));
         },
+        tableTitle() {
+            const row1 = { condition: "Limit\\Action", signal: "", description: "" };
+            this.table.actions.forEach(action => {
+                row1[action] = action;
+            });
+
+            const row2 = { condition: "", signal: "", description: "" };
+            this.table.actions.forEach(action => {
+                row2[action] = this.signalNameMap[action].signalDefinition;
+            });
+
+            const row3 = { condition: "", signal: "", description: "" };
+            this.table.actions.forEach(action => {
+                row3[action] = "";
+            });
+            return [row1, row2, row3]
+        },
 
         tableMatrix() {
             const matrix = this.table.limits.map(limit => {
@@ -151,63 +169,28 @@ export default {
                 };
 
                 this.table.actions.forEach(action => {
-                    const index = this.table.matrix[action]?.indexOf(limit);
-                    row[action] = index >= 0 ? `X${index + 1}` : "";
+                    row[action] = "";
                 });
                 return row;
             });
             return matrix;
         },
-        tableMatrixLogic() {
-            const row1 = {
-                condition: "Interlock名称", // Condition 列
-                signal: "", // 实际可填信号名
-                description: "", // 预留 Description 列
-            };
+        tableLogic() {
+            const row1 = { condition: "Interlock名称", signal: "", description: "", };
 
             this.table.actions.forEach(action => {
-                // const index = this.table.matrix[actionObj]?.indexOf(limit);
                 row1[action] = "";
             });
-            const row2 = {
-                condition: "Logic", // Condition 列
-                signal: "", // 实际可填信号名
-                description: "", // 预留 Description 列
-            };
+            const row2 = { condition: "", signal: "", description: "", }
 
             this.table.actions.forEach(action => {
-                // const index = this.table.matrix[actionObj]?.indexOf(limit);
                 row2[action] = "";
             });
             return [row1, row2];
-            // return this.tableMatrix.filter(r => r.isLogic);
         },
-        tableTitle() {
-            const row1 = { condition: "Limit\\Action", signal: "", description: "" };
-            this.table.actions.forEach(action => {
-                row1[action] = action;
-            });
-
-            const row2 = { condition: "Logic", signal: "", description: "" };
-            this.table.actions.forEach(action => {
-                row2[action] = this.signalNameMap[action].signalDefinition;
-            });
-
-            const row3 = { condition: "Logic", signal: "", description: "" };
-            this.table.actions.forEach(action => {
-                row3[action] = "";
-            });
-            return [row1, row2, row3]
-        }
     },
     methods: {
         confirmActionSelect() {
-            // this.selectedActionsTemp.forEach(actionObj => {
-            //     if (!this.table.actions.find(a => a.signalName === actionObj.signalName)) {
-            //         this.table.actions.push(actionObj);
-            //         this.table.matrix[actionObj.signalName] = [];
-            //     }
-            // });
             this.selectedActionsTemp.forEach(action => {
                 if (!this.table.actions.includes(action)) {
                     this.table.actions.push(action);
@@ -218,12 +201,6 @@ export default {
             this.panelVisibleActions = false;
         },
         confirmLimitSelect() {
-            // this.selectedLimitsTemp.forEach(limitObj => {
-            //     if (!this.table.limits.find(a => a.signalName === limitObj.signalName)) {
-            //         this.table.limits.push(limitObj)
-            //     }
-            // })
-
             this.selectedLimitsTemp.forEach(limit => {
                 if (!this.table.limits.includes(limit)) {
                     this.table.limits.push(limit);
@@ -243,10 +220,6 @@ export default {
                 if (idx >= 0) col.splice(idx, 1);
                 row[action] = "";
             }
-        },
-        saveTable() {
-            console.log("保存矩阵数据：", this.table.matrix);
-            this.$message.success("Interlock 表保存成功");
         },
         /*
         通过给table传入span-method方法可以实现合并行或列，方法的参数是一个对象，里面包含当前行row、当前列column、当前行号rowIndex、当前列号columnIndex四个属性。该函数可以返回一个包含两个元素的数组，第一个元素代表rowspan，第二个元素代表colspan。 也可以返回一个键名为rowspan和colspan的对象。
@@ -276,6 +249,27 @@ export default {
                 } else {
                     return [0, 0]; // 被合并掉的单元格
                 }
+            }
+        },
+
+        //  saveTable() {
+        //     console.log("保存矩阵数据：", this.table.matrix);
+        //     this.$message.success("Interlock 表保存成功");
+        // },
+        saveTable() {
+            // 保存到 localStorage 模拟持久化
+            localStorage.setItem("interlock_table", JSON.stringify(this.table));
+            console.log("保存矩阵数据：", this.table);
+            this.$message.success("Interlock 表保存成功");
+        },
+        loadSavedTable() {
+            const saved = localStorage.getItem("interlock_table");
+            if (saved) {
+                this.table = JSON.parse(saved);
+                console.log("loadSavedTable", this.table)
+                this.$message.success("数据已成功加载");
+            } else {
+                this.$message.warning("暂无保存的数据");
             }
         },
     }
