@@ -5,21 +5,19 @@
             <div style="margin-bottom: 10px; display: flex; justify-content: space-between;">
                 <div style="display: flex; gap: 8px;">
                     <el-input v-model="machineId" placeholder="搜索点位表" size="small" clearable style="width: 150px;" />
-                    <el-button type="info" size="small" @click="queryTables">
+                    <el-button type="success" size="small" @click="queryTables">
                         选择点位表
                     </el-button>
                 </div>
-                <!-- <el-input v-model="machineId" placeholder="搜索点位表" size="small" clearable @clear="searchTables"
-                    @input="searchTables" style="width: 250px;" /> -->
+
                 <el-button type="primary" size="small" @click="showAddDialog = true">
                     新建点位表
                 </el-button>
             </div>
 
             <!-- 点位表 tabs -->
-            <el-tabs v-model="activeTableName" type="card" closable @tab-remove="removeTable"
-                v-if="filteredTables.length">
-                <el-tab-pane v-for="table in filteredTables" :key="table.id" :label="table.name" :name="table.name">
+            <el-tabs v-model="activeTableName" type="card" closable @tab-remove="removeTable" v-if="tables.length">
+                <el-tab-pane v-for="table in tables" :key="table.id" :label="table.name" :name="table.name">
                     <!-- Interlock 表格 -->
                     <InterlockTable v-if="table.type === 'Interlock'" :table="table" :di-do-tables="diDoTables" />
 
@@ -42,7 +40,7 @@
                             </div>
 
                             <el-table :data="group.rows" border stripe style="width: 100%">
-                                <el-table-column label="Item" width="100" prop="item" align="center"></el-table-column>
+                                <!-- <el-table-column label="Item" width="100" prop="item" align="center"></el-table-column> -->
                                 <el-table-column label="I/O Module" width="150">
                                     <template #default="{ row }">
                                         <el-input v-model="row.module" size="small"></el-input>
@@ -84,22 +82,6 @@
                                 </el-table-column>
                             </el-table>
                         </div>
-                        <!-- 新增分组 -->
-                        <!-- <div style="margin-top: 15px; display: flex; justify-content: space-between;">
-                            <el-dropdown @command="item => addGroup(table, item)">
-                                <el-button type="primary">
-                                    新增分组 <i class="el-icon-arrow-down el-icon--right"></i>
-                                </el-button>
-                                <el-dropdown-menu slot="dropdown">
-                                    <el-dropdown-item v-for="item in valveIslandDict" :key="item.label"
-                                        :command="{ label: item.label, value: item.value }">
-                                        {{ item.label }}
-                                    </el-dropdown-item>
-
-                                </el-dropdown-menu>
-                            </el-dropdown>
-                            <el-button type="success" size="small" @click="saveTable(table)">保存</el-button>
-                        </div> -->
                         <!-- 新增分组 -->
                         <div style="margin-top: 15px; display: flex; justify-content: space-between;">
                             <el-button type="primary" @click="openAddGroupDialog(table)">新增分组</el-button>
@@ -162,6 +144,7 @@
 </template>
 
 <script>
+import { title } from "@/settings";
 import InterlockTable from "./InterlockTable.vue";
 import { ioTableInsert, ioTableQuery } from "@/api/ioconfig"
 
@@ -179,7 +162,6 @@ export default {
             },
 
             machineId: "",
-            filteredTables: [],
             valveIslandDict: [
                 { label: 'EL2809-EL06', value: '6' },
                 { label: 'EL2624-EL07', value: '7' },
@@ -199,10 +181,7 @@ export default {
         }
     },
     watch: {
-        tables: {
-            handler() { this.searchTables(); },
-            deep: true,
-        },
+
     },
     methods: {
         createNewTable() {
@@ -223,7 +202,6 @@ export default {
         removeTable(tabName) {
             const index = this.tables.findIndex(t => t.name === tabName);
             if (index !== -1) this.tables.splice(index, 1);
-            this.searchTables();
         },
 
         openAddGroupDialog(table) {
@@ -260,18 +238,10 @@ export default {
                 remark: "",
             }));
             table.groups.push({ title, rows });
+            console.log(table)
         },
         removeGroup(table, index) {
             table.groups.splice(index, 1);
-        },
-        searchTables() {
-            const query = this.machineId.toLowerCase();
-            this.filteredTables = this.tables.filter(t =>
-                t.name.toLowerCase().includes(query)
-            );
-            if (!this.filteredTables.find(t => t.name === this.activeTableName)) {
-                this.activeTableName = this.filteredTables.length ? this.filteredTables[0].name : "";
-            }
         },
         saveTable(table) {
             ioTableInsert(table).then(res => {
@@ -287,10 +257,9 @@ export default {
             ioTableQuery({ 'machineId': this.machineId }).then(res => {
                 console.log("queryTables", res)
                 this.tables = res
-                this.activeTableName = res[0].name
-                this.filteredTables = res[0]
-                console.log(this.activeTableName)
-                console.log(this.filteredTables)
+                if (!this.tables.find(t => t.name === this.activeTableName)) {
+                    this.activeTableName = this.tables.length ? this.tables[0].name : "";
+                }
             })
         }
     },
