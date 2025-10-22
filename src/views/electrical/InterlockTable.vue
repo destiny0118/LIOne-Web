@@ -61,11 +61,12 @@
             </el-table-column>
 
             <!-- 动态 Action 列 -->
-            <el-table-column v-for="action in table.actions" :key="action" :label="action" :align="center">
+            <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
+                <!-- 其他行显示 X1/X2 可选 -->
                 <template #default="{ row }">
-                    <!-- 其他行显示 X1/X2 可选 -->
-                    <el-checkbox :checked="!!row[action]" @change="onCellChange(row, row.signal, action, $event)">
-                        {{ row[action] }}
+                    <el-checkbox @change="onCellChange(row.condition, action, $event)">
+                        <!-- {{ table.matrix[action][row.condition] }} -->
+                        {{ table.matrix[action][row.condition] }}
                     </el-checkbox>
                 </template>
             </el-table-column>
@@ -113,7 +114,8 @@ export default {
             table: {
                 actions: [],
                 limits: [],
-                matrix: {}
+                matrix: {},
+                actionSelect: {},
             },
             limitName: {}
         };
@@ -191,35 +193,58 @@ export default {
     },
     methods: {
         confirmActionSelect() {
+            console.log("confirmAction")
+            console.log(this.selectedActionsTemp, this.table)
             this.selectedActionsTemp.forEach(action => {
                 if (!this.table.actions.includes(action)) {
+                    console.log("action", action, this.table.actions)
                     this.table.actions.push(action);
-                    this.table.matrix[action] = [];
+                    console.log("add")
+                    // this.table.matrix[action] = {};
+                    this.$set(this.table.matrix, action, {})
+                    // this.table.actionSelect = []
                 }
             });
             this.selectedActionsTemp = [];
             this.panelVisibleActions = false;
+            console.log("action end")
         },
         confirmLimitSelect() {
+            console.log("confirmLimit")
+            console.log(this.selectedActionsTemp, this.table)
             this.selectedLimitsTemp.forEach(limit => {
                 if (!this.table.limits.includes(limit)) {
                     this.table.limits.push(limit);
+                    this.table.actions.forEach(action => {
+                        if (!this.table.matrix[action]) this.table.matrix[action] = {};
+                        // this.table.matrix[action][limit] = '';
+                        this.$set(this.table.matrix[action], limit, '')
+                    })
                 }
             });
             this.selectedLimitsTemp = [];
             this.panelVisibleLimits = false;
         },
-        onCellChange(row, limit, action, checked) {
-            const col = this.table.matrix[action];
+        onCellChange(limit, action, checked) {
+            console.log(limit, action, checked)
+            if (!this.table.actionSelect[action]) this.table.actionSelect[action] = [];
+            if (!this.table.matrix[action]) this.table.matrix[action] = {};
+            const col = this.table.actionSelect[action];
             if (checked) {
                 if (!col.includes(limit)) col.push(limit);
                 const index = col.indexOf(limit) + 1;
-                row[action] = "X" + index;
+                this.table.matrix[action][limit] = "X" + index
+                // this.$set(this.table.matrix[action], limit, "X" + index);
+                // row[action] = "X" + index;
             } else {
                 const idx = col.indexOf(limit);
                 if (idx >= 0) col.splice(idx, 1);
-                row[action] = "";
+                this.table.matrix[action][limit] = ""
+                // this.$set(this.table.matrix[action], limit, "123");
+                // row[action] = "";
             }
+            console.log("matrix", this.table.matrix[action][limit])
+            console.log("matrix", this.table.matrix)
         },
         /*
         通过给table传入span-method方法可以实现合并行或列，方法的参数是一个对象，里面包含当前行row、当前列column、当前行号rowIndex、当前列号columnIndex四个属性。该函数可以返回一个包含两个元素的数组，第一个元素代表rowspan，第二个元素代表colspan。 也可以返回一个键名为rowspan和colspan的对象。
@@ -252,10 +277,6 @@ export default {
             }
         },
 
-        //  saveTable() {
-        //     console.log("保存矩阵数据：", this.table.matrix);
-        //     this.$message.success("Interlock 表保存成功");
-        // },
         saveTable() {
             // 保存到 localStorage 模拟持久化
             localStorage.setItem("interlock_table", JSON.stringify(this.table));
