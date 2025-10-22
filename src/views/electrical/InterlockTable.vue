@@ -57,7 +57,9 @@
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
             <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
             <el-table-column prop="description" label="Description" width="200">
-                <!-- <el-input v-model="limitName[condition]" size="small" placeholder="" /> -->
+                <template #default="{ row }">
+                    <el-input v-model="row.description" size="small" placeholder="" />
+                </template>
             </el-table-column>
 
             <!-- 动态 Action 列 -->
@@ -193,21 +195,15 @@ export default {
     },
     methods: {
         confirmActionSelect() {
-            console.log("confirmAction")
             console.log(this.selectedActionsTemp, this.table)
             this.selectedActionsTemp.forEach(action => {
                 if (!this.table.actions.includes(action)) {
-                    console.log("action", action, this.table.actions)
                     this.table.actions.push(action);
-                    console.log("add")
-                    // this.table.matrix[action] = {};
                     this.$set(this.table.matrix, action, {})
-                    // this.table.actionSelect = []
                 }
             });
             this.selectedActionsTemp = [];
             this.panelVisibleActions = false;
-            console.log("action end")
         },
         confirmLimitSelect() {
             console.log("confirmLimit")
@@ -234,17 +230,13 @@ export default {
                 if (!col.includes(limit)) col.push(limit);
                 const index = col.indexOf(limit) + 1;
                 this.table.matrix[action][limit] = "X" + index
-                // this.$set(this.table.matrix[action], limit, "X" + index);
-                // row[action] = "X" + index;
+
             } else {
                 const idx = col.indexOf(limit);
                 if (idx >= 0) col.splice(idx, 1);
                 this.table.matrix[action][limit] = ""
-                // this.$set(this.table.matrix[action], limit, "123");
-                // row[action] = "";
+
             }
-            console.log("matrix", this.table.matrix[action][limit])
-            console.log("matrix", this.table.matrix)
         },
         /*
         通过给table传入span-method方法可以实现合并行或列，方法的参数是一个对象，里面包含当前行row、当前列column、当前行号rowIndex、当前列号columnIndex四个属性。该函数可以返回一个包含两个元素的数组，第一个元素代表rowspan，第二个元素代表colspan。 也可以返回一个键名为rowspan和colspan的对象。
