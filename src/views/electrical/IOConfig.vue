@@ -18,8 +18,14 @@
             <!-- 点位表 tabs -->
             <el-tabs v-model="activeTableName" type="card" closable @tab-remove="removeTable" v-if="tables.length">
                 <el-tab-pane v-for="table in tables" :key="table.id" :label="table.name" :name="table.name">
+
+                    <div v-if="table.version"
+                        style="text-align: right; margin-bottom: 8px; color: #666; font-size: 13px;">
+                        <el-tag size="small" type="success">版本：V{{ table.version }}</el-tag>
+                    </div>
                     <!-- Interlock 表格 -->
-                    <InterlockTable v-if="table.type === 'Interlock'" :table="table" :di-do-tables="diDoTables" />
+                    <InterlockTable v-if="table.type === 'Interlock'" :interlock-table="table"
+                        :di-do-tables="diDoTables" />
 
                     <!-- 普通表格 -->
                     <div v-else>

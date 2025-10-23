@@ -6,8 +6,8 @@
             <div>
                 <el-popover placement="bottom-start" width="auto" trigger="click" :visible.sync="panelVisibleActions"
                     popper-class="action-cascader-popover">
-                    <el-cascader-panel v-model="selectedActionsTemp" :options="cascadeOptions" :props="cascaderProps"
-                        class="action-cascader-panel" />
+                    <el-cascader-panel v-model="table.selectedActionsTemp" :options="cascadeOptions"
+                        :props="cascaderProps" class="action-cascader-panel" />
                     <div style="text-align: right; margin-top: 10px;">
                         <el-button size="small" @click="panelVisibleActions = false">取消</el-button>
                         <el-button size="small" type="primary" @click="confirmActionSelect">确定</el-button>
@@ -23,8 +23,8 @@
             <div>
                 <el-popover placement="bottom-start" width="auto" trigger="click" :visible.sync="panelVisibleLimits"
                     popper-class="action-cascader-popover">
-                    <el-cascader-panel v-model="selectedLimitsTemp" :options="cascadeOptions" :props="cascaderProps"
-                        class="action-cascader-panel" />
+                    <el-cascader-panel v-model="table.selectedLimitsTemp" :options="cascadeOptions"
+                        :props="cascaderProps" class="action-cascader-panel" />
                     <div style="text-align: right; margin-top: 10px;">
                         <el-button size="small" @click="panelVisibleLimits = false">取消</el-button>
                         <el-button size="small" type="primary" @click="confirmLimitSelect">确定</el-button>
@@ -66,7 +66,8 @@
             <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
                 <!-- 其他行显示 X1/X2 可选 -->
                 <template #default="{ row }">
-                    <el-checkbox @change="onCellChange(row.condition, action, $event)">
+                    <el-checkbox :checked="!!table.matrix[action][row.condition]"
+                        @change="onCellChange(row.condition, action, $event)">
                         <!-- {{ table.matrix[action][row.condition] }} -->
                         {{ table.matrix[action][row.condition] }}
                     </el-checkbox>
@@ -98,7 +99,8 @@
 <script>
 export default {
     props: {
-        diDoTables: { type: Array, default: () => [] }
+        diDoTables: { type: Array, default: () => [] },
+        interlockTable: { type: Object, required: true },
     },
     data() {
         return {
@@ -111,17 +113,18 @@ export default {
                 label: "label",
                 children: "children"
             },
-            selectedActionsTemp: [],
-            selectedLimitsTemp: [],
+
+
             table: {
                 actions: [],
                 limits: [],
                 matrix: {},
                 actionSelect: {},
                 actionDetail: {},
-                limitDetail: {}
+                limitDetail: {},
+                selectedActionsTemp: [],
+                selectedLimitsTemp: [],
             },
-            limitName: {}
         };
     },
     computed: {
@@ -226,22 +229,25 @@ export default {
     },
     methods: {
         confirmActionSelect() {
-            console.log(this.selectedActionsTemp, this.table)
-            this.selectedActionsTemp.forEach(action => {
+            console.log(this.table.selectedActionsTemp, this.table)
+            this.table.selectedActionsTemp.forEach(action => {
                 if (!this.table.actions.includes(action)) {
                     this.table.actions.push(action);
                     this.$set(this.table.matrix, action, {})
+                    this.table.limits.forEach(limit => {
+                        this.$set(this.table.matrix[action], limit, '')
+                    })
+
                     this.$set(this.table.actionDetail, action, { 'name': '', 'logic': '', 'signalDefinition': this.signalNameMap[action].signalDefinition, 'description': '' })
                 }
             });
             console.log(this.table.actionDetail)
-            // this.selectedActionsTemp = [];
             this.panelVisibleActions = false;
         },
         confirmLimitSelect() {
             console.log("confirmLimit")
-            console.log(this.selectedActionsTemp, this.table)
-            this.selectedLimitsTemp.forEach(limit => {
+            console.log(this.table.selectedActionsTemp, this.table)
+            this.table.selectedLimitsTemp.forEach(limit => {
                 if (!this.table.limits.includes(limit)) {
                     this.$set(this.table.limitDetail, limit, { 'signalDefinition': this.signalNameMap[limit].signalDefinition, 'description': '' })
                     this.table.limits.push(limit);
@@ -253,7 +259,6 @@ export default {
                 }
             });
             console.log("limitDetail", this.table.limitDetail)
-            // this.selectedLimitsTemp = [];
             this.panelVisibleLimits = false;
         },
         onCellChange(limit, action, checked) {
