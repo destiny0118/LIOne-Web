@@ -118,6 +118,8 @@ export default {
                 limits: [],
                 matrix: {},
                 actionSelect: {},
+                actionDetail: {},
+                limitDetail: {}
             },
             limitName: {}
         };
@@ -153,13 +155,21 @@ export default {
             });
 
             const row2 = { condition: "", signal: "", description: "" };
-            this.table.actions.forEach(action => {
-                row2[action] = this.signalNameMap[action].signalDefinition;
-            });
-
             const row3 = { condition: "", signal: "", description: "" };
             this.table.actions.forEach(action => {
-                row3[action] = "";
+                Object.defineProperty(row2, action, {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.actionDetail[action]?.signalDefinition || '',
+                    set: val => this.$set(this.table.actionDetail[action], 'signalDefinition', val)
+                });
+
+                Object.defineProperty(row3, action, {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.actionDetail[action]?.description || '',
+                    set: val => this.$set(this.table.actionDetail[action], 'description', val)
+                });
             });
             return [row1, row2, row3]
         },
@@ -168,30 +178,51 @@ export default {
             const matrix = this.table.limits.map(limit => {
                 const row = {
                     condition: limit, // Condition 列
-                    signal: this.signalNameMap[limit].signalDefinition, // 实际可填信号名
-                    description: "", // 预留 Description 列
+                    // signal: this.signalNameMap[limit].signalDefinition, // 实际可填信号名
+                    // description: "", // 预留 Description 列
                 };
 
-                this.table.actions.forEach(action => {
-                    row[action] = "";
+
+                Object.defineProperty(row, 'signal', {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.limitDetail[limit].signalDefinition || '',
+                    set: val => this.$set(this.table.limitDetail[limit], 'signalDefinition', val)
+                });
+
+                Object.defineProperty(row, 'description', {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.limitDetail[limit].description || '',
+                    set: val => this.$set(this.table.limitDetail[limit], 'description', val)
                 });
                 return row;
             });
             return matrix;
         },
         tableLogic() {
-            const row1 = { condition: "Interlock名称", signal: "", description: "", };
+            const row1 = { condition: "Interlock名称", signal: "", description: "" };
+            const row2 = { condition: "Logic", signal: "", description: "" };
 
             this.table.actions.forEach(action => {
-                row1[action] = "";
-            });
-            const row2 = { condition: "", signal: "", description: "", }
+                Object.defineProperty(row1, action, {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.actionDetail[action]?.name || '',
+                    set: val => this.$set(this.table.actionDetail[action], 'name', val)
+                });
 
-            this.table.actions.forEach(action => {
-                row2[action] = "";
+                Object.defineProperty(row2, action, {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => this.table.actionDetail[action]?.logic || '',
+                    set: val => this.$set(this.table.actionDetail[action], 'logic', val)
+                });
             });
+
             return [row1, row2];
-        },
+        }
+
     },
     methods: {
         confirmActionSelect() {
@@ -200,9 +231,11 @@ export default {
                 if (!this.table.actions.includes(action)) {
                     this.table.actions.push(action);
                     this.$set(this.table.matrix, action, {})
+                    this.$set(this.table.actionDetail, action, { 'name': '', 'logic': '', 'signalDefinition': this.signalNameMap[action].signalDefinition, 'description': '' })
                 }
             });
-            this.selectedActionsTemp = [];
+            console.log(this.table.actionDetail)
+            // this.selectedActionsTemp = [];
             this.panelVisibleActions = false;
         },
         confirmLimitSelect() {
@@ -210,6 +243,7 @@ export default {
             console.log(this.selectedActionsTemp, this.table)
             this.selectedLimitsTemp.forEach(limit => {
                 if (!this.table.limits.includes(limit)) {
+                    this.$set(this.table.limitDetail, limit, { 'signalDefinition': this.signalNameMap[limit].signalDefinition, 'description': '' })
                     this.table.limits.push(limit);
                     this.table.actions.forEach(action => {
                         if (!this.table.matrix[action]) this.table.matrix[action] = {};
@@ -218,7 +252,8 @@ export default {
                     })
                 }
             });
-            this.selectedLimitsTemp = [];
+            console.log("limitDetail", this.table.limitDetail)
+            // this.selectedLimitsTemp = [];
             this.panelVisibleLimits = false;
         },
         onCellChange(limit, action, checked) {
