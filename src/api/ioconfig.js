@@ -15,3 +15,19 @@ export function ioTableQuery(params) {
         params: params
     })
 }
+
+export function interlockTableInsert(data) {
+    return request({
+        url: '/ioconfig/interlockTableInsert',
+        method: 'post',
+        data: data
+    })
+}
+
+export function interlockTableQuery(params) {
+    return request({
+        url: '/ioconfig/interlockTableQuery',
+        method: 'get',
+        params: params
+    })
+}

@@ -38,10 +38,10 @@
         </div>
 
         <!-- 表头 -->
-        <el-table :show-header="false" :data="tableTitle" border stripe :style="{ marginTop: '-1px' }"
+        <el-table ref="table1" :show-header="false" :data="tableTitle" border stripe :style="{ marginTop: '-1px' }"
             :span-method="tableTitleSpanMethod" class="interlock-table">
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
-            <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
+            <el-table-column prop="signal" label="Signal Name" width="180" fixed></el-table-column>
             <el-table-column prop="description" label="Description" width="200"></el-table-column>
 
             <el-table-column v-for="action in table.actions" :key="action.signalName" :label="action" align="center">
@@ -52,10 +52,10 @@
         </el-table>
 
         <!-- 中间Logic行 -->
-        <el-table :show-header="false" :data="tableMatrix" border stripe :style="{ marginTop: '-1px' }">
+        <el-table ref="table2" :show-header="false" :data="tableMatrix" border stripe :style="{ marginTop: '-1px' }">
             <!-- Excel左侧三列 -->
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
-            <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
+            <el-table-column prop="signal" label="Signal Name" width="180" fixed=""></el-table-column>
             <el-table-column prop="description" label="Description" width="200">
                 <template #default="{ row }">
                     <el-input v-model="row.description" size="small" placeholder="" />
@@ -76,10 +76,10 @@
         </el-table>
 
         <!-- ===== Logic 表格（单独一行） ===== -->
-        <el-table :show-header="false" :data="tableLogic" border stripe :style="{ marginTop: '-1px' }"
+        <el-table ref="table3" :show-header="false" :data="tableLogic" border stripe :style="{ marginTop: '-1px' }"
             :span-method="arraySpanMethod" class="interlock-table">
             <el-table-column prop="condition" label="Condition" width="120" fixed></el-table-column>
-            <el-table-column prop="signal" label="Signal Name" width="180"></el-table-column>
+            <el-table-column prop="signal" label="Signal Name" width="180" fixed></el-table-column>
             <el-table-column prop="description" label="Description" width="200"></el-table-column>
 
             <el-table-column v-for="action in table.actions" :key="action.signalName" :label="action" align="center">
@@ -97,7 +97,11 @@
 </template>
 
 <script>
+import { interlockTableInsert, interlockTableQuery } from "@/api/ioconfig"
 export default {
+    activated() {
+        this.queryTables();  // 当组件被激活时触发
+    },
     props: {
         diDoTables: { type: Array, default: () => [] },
         interlockTable: { type: Object, required: true },
@@ -126,6 +130,11 @@ export default {
                 selectedLimitsTemp: [],
             },
         };
+    },
+    mounted() {
+        this.$nextTick(() => {
+            this.syncScroll();
+        });
     },
     computed: {
         cascadeOptions() {
@@ -228,6 +237,39 @@ export default {
 
     },
     methods: {
+        syncScroll() {
+            const tables = [
+                this.$refs.table1?.$el.querySelector(".el-table__body-wrapper"),
+                this.$refs.table2?.$el.querySelector(".el-table__body-wrapper"),
+                this.$refs.table3?.$el.querySelector(".el-table__body-wrapper"),
+            ].filter(Boolean);
+
+            if (tables.length === 0) return;
+
+            tables.forEach((wrapper) => {
+                wrapper.addEventListener("scroll", (e) => {
+                    const left = e.target.scrollLeft;
+                    tables.forEach((other) => {
+                        if (other !== e.target) other.scrollLeft = left;
+                    });
+                });
+            });
+        },
+        queryTables() {
+            // console.log("父组件触发互锁表查询")
+            // console.log(this.interlockTable)
+            // const params = {
+            //     "machineId": this.interlockTable.machineId,
+            //     "tabName": this.interlockTable.name
+            // }
+            // console.log("params", params)
+            // interlockTableQuery(params).then(res => {
+            //     console.log("interlockTableInsert:", res)
+            // }).catch(err => {
+            //     this.$message.error('互锁表保存失败' + err.message)
+            // })
+
+        },
         confirmActionSelect() {
             console.log(this.table.selectedActionsTemp, this.table)
             this.table.selectedActionsTemp.forEach(action => {
@@ -310,20 +352,43 @@ export default {
         },
 
         saveTable() {
+            this.interlockTable["data"] = this.table
+            console.log("saveTable", this.interlockTable)
+            interlockTableInsert(this.interlockTable).then(res => {
+                console.log("interlockTableInsert:", res)
+            }).catch(err => {
+                this.$message.error('互锁表保存失败' + err.message)
+            })
+
+
             // 保存到 localStorage 模拟持久化
-            localStorage.setItem("interlock_table", JSON.stringify(this.table));
-            console.log("保存矩阵数据：", this.table);
-            this.$message.success("Interlock 表保存成功");
+            // localStorage.setItem("interlock_table", JSON.stringify(this.table));
+            // console.log("保存矩阵数据：", this.table);
+            // this.$message.success("Interlock 表保存成功");
         },
         loadSavedTable() {
-            const saved = localStorage.getItem("interlock_table");
-            if (saved) {
-                this.table = JSON.parse(saved);
-                console.log("loadSavedTable", this.table)
-                this.$message.success("数据已成功加载");
-            } else {
-                this.$message.warning("暂无保存的数据");
+            console.log("父组件触发互锁表查询")
+            console.log(this.interlockTable)
+            const params = {
+                "machineId": this.interlockTable.machineId,
+                "tabName": this.interlockTable.name
             }
+            console.log("params", params)
+            interlockTableQuery(params).then(res => {
+                console.log("interlockTableInsert:", res)
+                this.table = res;
+            }).catch(err => {
+                this.$message.error('互锁表保存失败' + err.message)
+            })
+
+            // const saved = localStorage.getItem("interlock_table");
+            // if (saved) {
+            //     this.table = JSON.parse(saved);
+            //     console.log("loadSavedTable", this.table)
+            //     this.$message.success("数据已成功加载");
+            // } else {
+            //     this.$message.warning("暂无保存的数据");
+            // }
         },
     }
 };

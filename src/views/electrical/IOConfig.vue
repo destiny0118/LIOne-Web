@@ -24,11 +24,12 @@
                         <el-tag size="small" type="success">版本：V{{ table.version }}</el-tag>
                     </div>
                     <!-- Interlock 表格 -->
-                    <InterlockTable v-if="table.type === 'Interlock'" :interlock-table="table"
-                        :di-do-tables="diDoTables" />
-
+                    <keep-alive>
+                        <InterlockTable v-show="table.type === 'Interlock'" :interlock-table="table"
+                            :di-do-tables="diDoTables" />
+                    </keep-alive>
                     <!-- 普通表格 -->
-                    <div v-else>
+                    <div v-show="table.type != 'Interlock'">
                         <div style="border: 1px solid #ebeef5; border-bottom: none;
                  text-align: center; font-size: 18px; font-weight: bold; padding: 10px 0;">
                             {{ table.name }} Signal List
@@ -194,10 +195,10 @@ export default {
             //点位表类型、点位表名称
             const type = this.newTableConfig.type;
             const name = this.newTableConfig.name || type;
-            const machineId = this.newTableConfig.id;
+            // const machineId = this.newTableConfig.id;
             console.log("新建表：", name, type);
             const table = {
-                name, type, machineId, groups: [],
+                name, type, machineId: this.machineId, groups: [],
             };
             this.tables.push(table);
             this.activeTableName = name;
