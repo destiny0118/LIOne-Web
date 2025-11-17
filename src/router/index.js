@@ -148,6 +148,22 @@ export const constantRoutes = [
     ]
   },
 
+  {
+    path: '/io-generator',
+    component: Layout,
+    children: [
+      {
+        // path: '@/views/electrical/IOConfigGenerator',
+        path: 'index',
+        name: 'configGen',
+        component: () => import('@/views/electrical/IOConfigGenerator.vue'),
+        meta: { title: '配置生成', icon: 'link' }
+      }
+    ]
+    // name: 'IOConfigGenerator',
+
+  },
+
   // 🧩 软件工程部
   // {
   //   path: '/pcn',
@@ -263,18 +279,19 @@ export const constantRoutes = [
       }
     ]
   },
-  // {
-  //   path: '/valve-group',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: '',
-  //       name: 'ValveGroup',
-  //       component: () => import('@/views/electrical/ValveGroup.vue'),
-  //       meta: { title: '阀岛管理', hidden: true }
-  //     }
-  //   ]
-  // },
+  {
+    path: '/valve-group',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index',
+        name: 'ValveGroup',
+        component: () => import('@/views/electrical/ValveGroup.vue'),
+        meta: { title: '阀岛管理', hidden: true }
+      }
+    ]
+  },
   // {
   //   path: '/plc-monitor',
   //   component: Layout,
@@ -488,19 +505,19 @@ export const constantRoutes = [
   //   ]
   // },
 
-  // // 📁 通用功能
-  // {
-  //   path: '/meeting-minutes',
-  //   component: Layout,
-  //   children: [
-  //     {
-  //       path: '',
-  //       name: 'MeetingMinutes',
-  //       component: () => import('@/views/common/MeetingMinutes.vue'),
-  //       meta: { title: '会议纪要', hidden: true }
-  //     }
-  //   ]
-  // },
+  // 📁 通用功能
+  {
+    path: '/config-generate',
+    component: Layout,
+    children: [
+      {
+        path: 'index',
+        name: 'configGen',
+        component: () => import('@/views/electrical/IOConfigGenerator.vue'),
+        meta: { title: '配置生成', hidden: true }
+      }
+    ]
+  },
   // {
   //   path: '/knowledge-base',
   //   component: Layout,

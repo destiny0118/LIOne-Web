@@ -31,3 +31,29 @@ export function interlockTableQuery(params) {
         params: params
     })
 }
+
+export function valveIslandInsert(data) {
+    return request({
+        url: '/ioconfig/valveIslandInsert',
+        method: 'post',
+        data: data
+    })
+}
+
+export function valveIslandQuery(params) {
+    return request({
+        url: '/ioconfig/valveIslandQuery',
+        method: 'get',
+        params: params
+    })
+}
+
+
+export function ioDefine(data) {
+    return request({
+        url: '/ioconfig/IODefine',
+        method: 'post',
+        data: data,
+        responseType: 'blob'
+    })
+}

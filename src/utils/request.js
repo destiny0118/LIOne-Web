@@ -44,6 +44,11 @@ service.interceptors.response.use(
    * You can also judge the status by HTTP Status Code
    */
   response => {
+    // 如果是文件流，直接返回
+    if (response.request.responseType === 'blob') {
+      return response.data
+    }
+
     const res = response.data
     const { message, success, code, data } = response.data
     console.log("request.js", res)

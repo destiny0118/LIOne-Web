@@ -44,11 +44,18 @@
             <el-table-column prop="signal" label="Signal Name" width="180" fixed></el-table-column>
             <el-table-column prop="description" label="Description" width="200"></el-table-column>
 
-            <el-table-column v-for="action in table.actions" :key="action.signalName" :label="action" align="center">
+            <!-- <el-table-column v-for="action in table.actions" :key="action.signalName" :label="action" align="center">
                 <template #default="{ row }">
                     <el-input v-model="row[action]" size="small" placeholder="" />
                 </template>
+            </el-table-column> -->
+            <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
+                <template #default="{ row, $index }">
+                    <span v-if="$index < 2">{{ row[action] }}</span>
+                    <el-input v-else v-model="row[action]" size="small" placeholder="" />
+                </template>
             </el-table-column>
+
         </el-table>
 
         <!-- 中间Logic行 -->
@@ -66,9 +73,9 @@
             <el-table-column v-for="action in table.actions" :key="action" :label="action" align="center">
                 <!-- 其他行显示 X1/X2 可选 -->
                 <template #default="{ row }">
-                    <el-checkbox :checked="!!table.matrix[action][row.condition]"
+                    <el-checkbox :key="`${row.condition}-${action}-${table.matrix[action][row.condition]}`"
+                        :checked="!!table.matrix[action][row.condition]"
                         @change="onCellChange(row.condition, action, $event)">
-                        <!-- {{ table.matrix[action][row.condition] }} -->
                         {{ table.matrix[action][row.condition] }}
                     </el-checkbox>
                 </template>
@@ -172,7 +179,8 @@ export default {
                 Object.defineProperty(row2, action, {
                     enumerable: true,
                     configurable: true,
-                    get: () => this.table.actionDetail[action]?.signalDefinition || '',
+                    // get: () => this.table.actionDetail[action]?.signalDefinition || '',
+                    get: () => this.signalNameMap[action].signalDefinition || '',//回显根据DI1_1最新名称自动更新
                     set: val => this.$set(this.table.actionDetail[action], 'signalDefinition', val)
                 });
 
@@ -198,7 +206,8 @@ export default {
                 Object.defineProperty(row, 'signal', {
                     enumerable: true,
                     configurable: true,
-                    get: () => this.table.limitDetail[limit].signalDefinition || '',
+                    // get: () => this.table.limitDetail[limit].signalDefinition || '',
+                    get: () => this.signalNameMap[limit].signalDefinition || '',
                     set: val => this.$set(this.table.limitDetail[limit], 'signalDefinition', val)
                 });
 
@@ -271,38 +280,123 @@ export default {
 
         },
         confirmActionSelect() {
-            console.log(this.table.selectedActionsTemp, this.table)
-            this.table.selectedActionsTemp.forEach(action => {
+            const selected = this.table.selectedActionsTemp;
+            const old = [...this.table.actions];
+
+            // 1️⃣ 添加新选中的 action
+            selected.forEach(action => {
                 if (!this.table.actions.includes(action)) {
                     this.table.actions.push(action);
-                    this.$set(this.table.matrix, action, {})
+                    this.$set(this.table.matrix, action, {});
                     this.table.limits.forEach(limit => {
-                        this.$set(this.table.matrix[action], limit, '')
-                    })
-
-                    this.$set(this.table.actionDetail, action, { 'name': '', 'logic': '', 'signalDefinition': this.signalNameMap[action].signalDefinition, 'description': '' })
+                        this.$set(this.table.matrix[action], limit, '');
+                    });
+                    this.$set(this.table.actionDetail, action, {
+                        name: '',
+                        logic: '',
+                        signalDefinition: this.signalNameMap[action].signalDefinition,
+                        description: ''
+                    });
                 }
             });
-            console.log(this.table.actionDetail)
+
+            // 2️⃣ 删除取消勾选的 action（同步删除列）
+            old.forEach(action => {
+                if (!selected.includes(action)) {
+                    // 从 actions 列表移除
+                    const index = this.table.actions.indexOf(action);
+                    if (index >= 0) this.table.actions.splice(index, 1);
+
+                    // 删除矩阵对应列
+                    this.$delete(this.table.matrix, action);
+
+                    // 删除对应详情
+                    this.$delete(this.table.actionDetail, action);
+                    this.$delete(this.table.actionSelect, action);
+                }
+            });
+
+            // ✅ 同步选中状态
+            this.$nextTick(() => {
+                this.table.selectedActionsTemp = [...this.table.actions];
+            });
+
             this.panelVisibleActions = false;
         },
+
+        // confirmActionSelect() {
+        //     console.log(this.table.selectedActionsTemp, this.table)
+        //     this.table.selectedActionsTemp.forEach(action => {
+        //         if (!this.table.actions.includes(action)) {
+        //             this.table.actions.push(action);
+        //             this.$set(this.table.matrix, action, {})
+        //             this.table.limits.forEach(limit => {
+        //                 this.$set(this.table.matrix[action], limit, '')
+        //             })
+
+        //             this.$set(this.table.actionDetail, action, { 'name': '', 'logic': '', 'signalDefinition': this.signalNameMap[action].signalDefinition, 'description': '' })
+        //         }
+        //     });
+        //     console.log(this.table.actionDetail)
+        //     this.panelVisibleActions = false;
+        // },
+
         confirmLimitSelect() {
-            console.log("confirmLimit")
-            console.log(this.table.selectedActionsTemp, this.table)
-            this.table.selectedLimitsTemp.forEach(limit => {
+            const selected = this.table.selectedLimitsTemp;
+            const old = [...this.table.limits];
+
+            // 1️⃣ 添加新选中的 limit
+            selected.forEach(limit => {
                 if (!this.table.limits.includes(limit)) {
-                    this.$set(this.table.limitDetail, limit, { 'signalDefinition': this.signalNameMap[limit].signalDefinition, 'description': '' })
                     this.table.limits.push(limit);
+                    this.$set(this.table.limitDetail, limit, {
+                        signalDefinition: this.signalNameMap[limit].signalDefinition,
+                        description: ''
+                    });
+                    // 给每个 action 添加此 limit 单元格
                     this.table.actions.forEach(action => {
-                        if (!this.table.matrix[action]) this.table.matrix[action] = {};
-                        // this.table.matrix[action][limit] = '';
-                        this.$set(this.table.matrix[action], limit, '')
-                    })
+                        if (!this.table.matrix[action]) this.$set(this.table.matrix, action, {});
+                        this.$set(this.table.matrix[action], limit, '');
+                    });
                 }
             });
-            console.log("limitDetail", this.table.limitDetail)
+
+            // 2️⃣ 删除取消勾选的 limit（同步删除行）
+            old.forEach(limit => {
+                if (!selected.includes(limit)) {
+                    const index = this.table.limits.indexOf(limit);
+                    if (index >= 0) this.table.limits.splice(index, 1);
+
+                    // 删除每个 action 对应的 limit 单元格
+                    this.table.actions.forEach(action => {
+                        if (this.table.matrix[action]) this.$delete(this.table.matrix[action], limit);
+                    });
+
+                    // 删除 limit 详情
+                    this.$delete(this.table.limitDetail, limit);
+                }
+            });
+
             this.panelVisibleLimits = false;
         },
+
+        // confirmLimitSelect() {
+        //     console.log("confirmLimit")
+        //     console.log(this.table.selectedActionsTemp, this.table)
+        //     this.table.selectedLimitsTemp.forEach(limit => {
+        //         if (!this.table.limits.includes(limit)) {
+        //             this.$set(this.table.limitDetail, limit, { 'signalDefinition': this.signalNameMap[limit].signalDefinition, 'description': '' })
+        //             this.table.limits.push(limit);
+        //             this.table.actions.forEach(action => {
+        //                 if (!this.table.matrix[action]) this.table.matrix[action] = {};
+        //                 // this.table.matrix[action][limit] = '';
+        //                 this.$set(this.table.matrix[action], limit, '')
+        //             })
+        //         }
+        //     });
+        //     console.log("limitDetail", this.table.limitDetail)
+        //     this.panelVisibleLimits = false;
+        // },
         onCellChange(limit, action, checked) {
             console.log(limit, action, checked)
             if (!this.table.actionSelect[action]) this.table.actionSelect[action] = [];

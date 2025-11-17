@@ -10,6 +10,9 @@
                     </el-button>
                 </div>
 
+                <el-button type="primary" @click="$router.push('/io-generator/index')">生成配置文件</el-button>
+
+
                 <el-button type="primary" size="small" @click="showAddDialog = true">
                     新建点位表
                 </el-button>
