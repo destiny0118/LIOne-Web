@@ -42,7 +42,11 @@
                             <div style="border: 1px solid #ebeef5; border-top: none;
                    display: flex; justify-content: center; align-items: center; 
                    font-size: 16px; font-weight: bold; padding: 8px 0; position: relative;">
-                                <span>{{ group.title }}</span>
+                                <!-- <span>{{ group.title }}</span> -->
+                                <div>
+                                    <el-input v-model="group.title" placeholder="请输入分组标题"
+                                        style="width: 250px; text-align: center;" />
+                                </div>
                                 <el-button type="danger" size="mini" style="position: absolute; right: 10px;"
                                     @click="removeGroup(table, gIndex)">
                                     删除分组
@@ -51,17 +55,17 @@
 
                             <el-table :data="group.rows" border stripe style="width: 100%">
                                 <!-- <el-table-column label="Item" width="100" prop="item" align="center"></el-table-column> -->
-                                <el-table-column label="I/O Module" width="150">
+                                <el-table-column label="I/O Module" width="180">
                                     <template #default="{ row }">
                                         <el-input v-model="row.module" size="small"></el-input>
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="Signal Name" width="180">
+                                <el-table-column label="Signal Name" width="120">
                                     <template #default="{ row }">
                                         <el-input v-model="row.signalName" size="small"></el-input>
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="Signal Definition" min-width="200">
+                                <el-table-column label="Signal Definition" width="150">
                                     <template #default="{ row }">
                                         <el-tooltip class="item" effect="dark" :content="row.signalDefinition"
                                             placement="top">
@@ -70,12 +74,12 @@
                                         </el-tooltip>
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="Signal Character" width="150">
+                                <el-table-column label="Signal Character" width="400">
                                     <template #default="{ row }">
                                         <el-input v-model="row.signalCharacter" size="small"></el-input>
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="Version" width="120">
+                                <el-table-column label="Version" width="80">
                                     <template #default="{ row }">
                                         <el-input v-model="row.version" size="small"></el-input>
                                     </template>
@@ -136,8 +140,7 @@
             <el-form>
                 <el-form-item label="阀岛类型" label-width="100px">
                     <el-select v-model="selectedValveIsland" placeholder="选择阀岛类型">
-                        <el-option v-for="item in valveIslandDict" :key="item.label" :label="item.label"
-                            :value="item" />
+                        <el-option v-for="item in valveIslandDict" :key="item.name" :label="item.name" :value="item" />
                     </el-select>
                 </el-form-item>
 
@@ -156,7 +159,7 @@
 <script>
 import { title } from "@/settings";
 import InterlockTable from "./InterlockTable.vue";
-import { ioTableInsert, ioTableQuery } from "@/api/ioconfig"
+import { ioTableInsert, ioTableQuery, valveIslandQueryAll } from "@/api/ioconfig"
 
 export default {
     components: { InterlockTable },
@@ -184,6 +187,9 @@ export default {
             selectedValveIsland: null,
             selectedGroupIndex: 1,
         };
+    },
+    created() {
+        this.valveIslandSearch()
     },
     computed: {
         diDoTables() {
@@ -213,7 +219,13 @@ export default {
             const index = this.tables.findIndex(t => t.name === tabName);
             if (index !== -1) this.tables.splice(index, 1);
         },
-
+        valveIslandSearch() {
+            valveIslandQueryAll().then(res => {
+                // this.total = res.total;
+                this.valveIslandDict = res;
+            })
+            console.log(this.valveIslandDict)
+        },
         openAddGroupDialog(table) {
             this.currentTableForAdd = table;
             this.selectedValveIsland = null;
@@ -232,16 +244,16 @@ export default {
         },
         // item为一个阀岛元素
         addGroup(table, item, index) {
-            this.valveIslandCounter[item.label] = (this.valveIslandCounter[item.label] || 0) + 1;
+            this.valveIslandCounter[item.name] = (this.valveIslandCounter[item.name] || 0) + 1;
             console.log("addGroup:", this.valveIslandCounter)
-            const title = `${item.label}-${this.valveIslandCounter[item.label]}`;
-            const rowCount = item.value;
+            const title = `${item.name}-${this.valveIslandCounter[item.name]}`;
+            const rowCount = item.pointCount;
             let itemCounter = table.groups.reduce((sum, group) => sum + group.rows.length, 0);
             const rows = Array.from({ length: rowCount }, (_, i) => ({
                 item: ++itemCounter,
-                module: `${item.label}-${this.valveIslandCounter[item.label]}-${i + 1}`,  //阀岛名-第几个-第几个接口
+                module: `${item.name}-${this.valveIslandCounter[item.name]}-${i + 1}`,  //阀岛名-第几个-第几个接口
                 signalName: `${table.type}${index}_${i + 1}`,
-                signalDefinition: "DI_",
+                signalDefinition: `${table.type}_`,
                 signalCharacter: "",
                 version: "",
                 versionDefinition: "",

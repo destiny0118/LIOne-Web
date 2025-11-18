@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import { valveIslandInsert, valveIslandQuery } from "@/api/ioconfig"
+import { valveIslandInsert, valveIslandQuery, valveIslandDelete } from "@/api/ioconfig"
 export default {
     name: 'ValveIslandConfig',
     data() {
@@ -72,7 +72,9 @@ export default {
             currentPage: 1,
             pageSize: 10,
             total: 0,
-            tableData: null,
+            tableData: {
+                id: -1, name: null, pointCount: null, description: null, remark: null, is_deleted: null
+            },
             dialogVisible: false,
             dialogTitle: '新建阀岛',
             form: {
@@ -125,7 +127,9 @@ export default {
             this.$confirm(`确定删除阀岛 “${row.name}” 吗？`, '提示', {
                 type: 'warning'
             }).then(() => {
-                this.tableData = this.tableData.filter(d => d.id !== row.id);
+                valveIslandDelete({ "id": row.id }).then(res => {
+                    this.handleSearch()
+                })
             }).catch(() => { });
         }
     }

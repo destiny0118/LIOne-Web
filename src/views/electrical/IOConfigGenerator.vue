@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import { ioDefine } from '@/api/ioconfig';
+import { ioDefine, interlockGen } from '@/api/ioconfig';
 
 export default {
     name: "IOConfigGenerator",
@@ -117,6 +117,8 @@ export default {
             }
         },
         async generateConfig(type) {
+            let res;
+            let filename;
             if (type == "ioDefine") {
                 let cfg = {}
                 // 遍历 this.tables，构建 cfg 字典
@@ -127,45 +129,52 @@ export default {
                     };
                 }
 
-                try {
-                    const res = await ioDefine({
-                        machineID: this.machineId,
-                        cfg: cfg
-                    });
+                res = await ioDefine({
+                    machineID: this.machineId,
+                    cfg: cfg
+                });
+                filename = "_ioDefine.xml"
 
-                    // 👇 从 blob 创建下载链接
-                    const blob = new Blob([res], { type: "application/octet-stream" });
-                    const url = window.URL.createObjectURL(blob);
 
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = "_ioDefine.xml"; // 指定下载文件名
-                    a.click();
-
-                    window.URL.revokeObjectURL(url);
-                    this.$message.success("文件生成成功！");
-                } catch (err) {
-                    console.error(err);
-                    this.$message.error("生成失败！");
-                }
-                // ioDefine({ "machineID": this.machineId, cfg: cfg }).then(res => {
-                //     console.log("generateConfig", res)
-                //     // 从后端接口获取文件的下载链接
-                //     const fileUrl = '/static/_ioDefine.xml';  // 假设后端返回的文件路径
-
-                //     // 创建一个临时的 <a> 标签，模拟点击下载
-                //     const a = document.createElement('a');
-                //     a.href = fileUrl;
-                //     a.download = '_ioDefine.xml'; // 设置下载文件的名称
-                //     document.body.appendChild(a);
-                //     a.click();
-                //     document.body.removeChild(a);
-                // })
+            } else if (type == 'interlock') {
+                res = await interlockGen({ machineId: this.machineId })
+                filename = "interlock.xml"
             }
-            // const content = JSON.stringify(this.buildConfig(type), null, 2);
-            // this.previewContent = content;
-            // this.previewVisible = true;
-            // this.downloadFile(`${type}_${this.machineId}.json`, content);
+
+            try {
+                const blob = new Blob([res], { type: "application/octet-stream" });
+                const url = window.URL.createObjectURL(blob);
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename; // 指定下载文件名
+                a.click();
+
+                window.URL.revokeObjectURL(url);
+                this.$message.success("文件生成成功！");
+            } catch (err) {
+                console.error(err);
+                this.$message.error("生成失败！");
+            }
+        },
+
+        downloadFile(res, filename) {
+            try {
+                // 👇 从 blob 创建下载链接
+                const blob = new Blob([res], { type: "application/octet-stream" });
+                const url = window.URL.createObjectURL(blob);
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename; // 指定下载文件名
+                a.click();
+
+                window.URL.revokeObjectURL(url);
+                this.$message.success("文件生成成功！");
+            } catch (err) {
+                console.error(err);
+                this.$message.error("生成失败！");
+            }
         },
         generateAll() {
             this.configTypes.forEach((t) => this.generateConfig(t));

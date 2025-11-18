@@ -48,12 +48,37 @@ export function valveIslandQuery(params) {
     })
 }
 
+export function valveIslandQueryAll() {
+    return request({
+        url: '/ioconfig/valveIslandQueryAll',
+        method: 'get',
+    })
+}
+
+export function valveIslandDelete(params) {
+    return request({
+        url: '/ioconfig/valveIslandDelete',
+        method: 'get',
+        params: params
+    })
+}
+
 
 export function ioDefine(data) {
     return request({
         url: '/ioconfig/IODefine',
         method: 'post',
         data: data,
+        responseType: 'blob'
+    })
+}
+
+
+export function interlockGen(params) {
+    return request({
+        url: '/ioconfig/interlock',
+        method: 'get',
+        params: params,
         responseType: 'blob'
     })
 }
