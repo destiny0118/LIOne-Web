@@ -1,99 +1,46 @@
-# vue-admin-template
+# LOne
 
-English | [简体中文](./README-zh.md)
+# 点位配置
 
-> A minimal vue admin template with Element UI & axios & iconfont & permission control & lint
+![image-20251229211344915](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292113017.png)
 
-**Live demo:** http://panjiachen.github.io/vue-admin-template
+![9c9cc11c-e567-42af-9b8f-8576a3ce75be](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292108177.jpeg)
+
+# 互锁配置
+
+> 基于已配置的点位，选择点位配置互锁
 
 
-**The current version is `v4.0+` build on `vue-cli`. If you want to use the old version , you can switch branch to [tag/3.11.0](https://github.com/PanJiaChen/vue-admin-template/tree/tag/3.11.0), it does not rely on `vue-cli`**
 
-<p align="center">
-  <b>SPONSORED BY</b>
-</p>
-<p align="center">
-   <a href="https://finclip.com?from=vue_element" title="FinClip" target="_blank">
-      <img height="200px" src="https://gitee.com/panjiachen/gitee-cdn/raw/master/vue%E8%B5%9E%E5%8A%A9.png" title="FinClip">
-   </a>
-</p>
+![image-20251229211423919](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292114020.png)
 
-## Build Setup
+![7905302e-5f1e-4821-b806-ae4ffb562158](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292110079.jpeg)
 
-```bash
-# clone the project
-git clone https://github.com/PanJiaChen/vue-admin-template.git
+# 配置文件生成
 
-# enter the project directory
-cd vue-admin-template
+![image-20251229211456906](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292114969.png)
 
-# install dependency
-npm install
 
-# develop
-npm run dev
-```
 
-This will automatically open http://localhost:9528
 
-## Build
 
-```bash
-# build for test environment
-npm run build:stage
+# 远程部署
 
-# build for production environment
-npm run build:prod
-```
+![39cdac4b-061a-4e15-a972-f0cfb9f2b088](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292109109.jpeg)
 
-## Advanced
+![afbcd33f-3e09-43ad-b0c9-c5aed2e888e5](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292112830.jpeg)
 
-```bash
-# preview the release environment effect
-npm run preview
 
-# preview the release environment effect + static resource analysis
-npm run preview -- --report
 
-# code format check
-npm run lint
 
-# code format check and auto fix
-npm run lint -- --fix
-```
 
-Refer to [Documentation](https://panjiachen.github.io/vue-element-admin-site/guide/essentials/deploy.html) for more information
+# 任务进度甘特图
 
-## Demo
+![04001ef9-ad24-4bbf-9fe1-32e7c1d2e01a](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292109970.jpeg)
 
-![demo](https://github.com/PanJiaChen/PanJiaChen.github.io/blob/master/images/demo.gif)
+# 工具箱
 
-## Extra
+![c3168053-43c9-4fd3-84dc-e62e6806c62e](https://cdn.jsdelivr.net/gh/destiny0118/picgo/pic2023/202512292112112.jpeg)
 
-If you want router permission && generate menu by user roles , you can use this branch [permission-control](https://github.com/PanJiaChen/vue-admin-template/tree/permission-control)
 
-For `typescript` version, you can use [vue-typescript-admin-template](https://github.com/Armour/vue-typescript-admin-template) (Credits: [@Armour](https://github.com/Armour))
 
-## Related Project
-
-- [vue-element-admin](https://github.com/PanJiaChen/vue-element-admin)
-
-- [electron-vue-admin](https://github.com/PanJiaChen/electron-vue-admin)
-
-- [vue-typescript-admin-template](https://github.com/Armour/vue-typescript-admin-template)
-
-- [awesome-project](https://github.com/PanJiaChen/vue-element-admin/issues/2312)
-
-## Browsers support
-
-Modern browsers and Internet Explorer 10+.
-
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="IE / Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>IE / Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Safari |
-| --------- | --------- | --------- | --------- |
-| IE10, IE11, Edge| last 2 versions| last 2 versions| last 2 versions
-
-## License
-
-[MIT](https://github.com/PanJiaChen/vue-admin-template/blob/master/LICENSE) license.
-
-Copyright (c) 2017-present PanJiaChen
